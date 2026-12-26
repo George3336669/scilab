@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="理化生实验室">
+<meta name="theme-color" content="#1B3B37">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231B3B37'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%23E7F4F2' stroke-width='7' opacity='0.85'/%3E%3Cpath d='M78 52h24v20l22 44a10 10 0 0 1-9 14H65a10 10 0 0 1-9-14l22-44z' fill='%234CB0A4' opacity='0.9'/%3E%3C/svg%3E">
+<title>高中理化生离线实验室</title>
+<style>
+:root{--bg:#F4F6F3;--sf:#FFF;--sf2:#EFF2EE;--bd:#DCE1DA;--bd2:#C2CBC0;--tx:#1B2320;--tx2:#4A5752;--tx3:#6E7B75;--ac:#1E5D57;--phy:#225B8C;--phyb:#EAF2F8;--chm:#177268;--chmb:#E7F4F2;--bio:#3C6E44;--biob:#ECF4ED;--wn:#B45309;--wnb:#FEF5E7;--dg:#B91C1C;--dgb:#FDEEEE;--ok:#1F6E4A;--okb:#E8F5EE;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+[data-theme="dark"]{--bg:#111615;--sf:#1A211F;--sf2:#222B28;--bd:#2E3935;--bd2:#41504B;--tx:#ECF1EE;--tx2:#B3C0BA;--tx3:#83928B;--ac:#4CB0A4;--phy:#62A4DC;--phyb:#162839;--chm:#4BB8AA;--chmb:#122B28;--bio:#75BA7F;--biob:#192B1C;--wn:#F0A64B;--wnb:#2F2312;--dg:#F07373;--dgb:#321818;--ok:#5AC490;--okb:#142B20}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:var(--sans);font-size:14px;line-height:1.52;color:var(--tx);background:var(--bg);min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hd{position:sticky;top:0;z-index:40;background:var(--sf);border-bottom:1px solid var(--bd);padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+.hdi{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer}
+.bm{width:32px;height:32px;border-radius:8px;background:#1B3B37;color:#E7F4F2;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0}
+.nav{display:flex;gap:4px;background:var(--sf2);padding:3px;border-radius:9px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nt{border:0;background:transparent;padding:6px 11px;border-radius:6px;font-size:12.5px;color:var(--tx2);cursor:pointer;white-space:nowrap;min-height:36px}
+.nt.on{background:var(--sf);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.wrap{max-width:1400px;margin:0 auto;padding:12px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sc,.pn,.ec,.ll{background:var(--sf);border:1px solid var(--bd);border-radius:11px}
+.sc{padding:10px 12px}.sv{font-size:18px;font-weight:700;font-family:var(--mono)}
+.bar{height:4px;background:var(--sf2);border-radius:2px;margin-top:5px;overflow:hidden}.bar>span{display:block;height:100%}
+.llg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ll{padding:10px 12px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ll.p{border-left:4px solid var(--phy)}.ll.c{border-left:4px solid var(--chm)}.ll.b{border-left:4px solid var(--bio)}
+.ll h4{margin:0;font-size:13.5px}.ll p{margin:2px 0 0;font-size:11.5px;color:var(--tx3)}
+.fb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:8px 10px;margin-bottom:12px}
+.pill{border:1px solid var(--bd);background:var(--sf);color:var(--tx2);padding:5px 10px;border-radius:99px;font-size:12px;cursor:pointer;min-height:32px}
+.pill.on{background:var(--tx);color:var(--sf);border-color:var(--tx);font-weight:600}
+.si{flex:1;min-width:160px;height:34px;border:1px solid var(--bd);border-radius:7px;padding:0 10px;background:var(--sf2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.ec{padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.ec:hover{border-color:var(--bd2)}
+.bdg{display:inline-block;padding:1px 7px;border-radius:5px;font-size:10.5px;font-weight:600}
+.bp{background:var(--phyb);color:var(--phy)}.bc{background:var(--chmb);color:var(--chm)}.bb{background:var(--biob);color:var(--bio)}
+.be{background:var(--wnb);color:var(--wn)}.bk{background:var(--okb);color:var(--ok)}.br{background:var(--sf2);color:var(--tx2)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top h1{margin:0;font-size:17px}
+.wb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);gap:12px;align-items:start}
+.ph{padding:9px 12px;border-bottom:1px solid var(--bd);background:var(--sf2);display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13px}
+.pb{padding:12px}
+.dtabs{display:flex;border-bottom:1px solid var(--bd);background:var(--sf2);overflow-x:auto}
+.dt{border:0;background:transparent;padding:9px 11px;font-size:12px;color:var(--tx2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.dt.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:650;background:var(--sf)}
+.dc{padding:12px;max-height:calc(100vh - 170px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.co{padding:8px 11px;border-radius:7px;font-size:12.5px;line-height:1.55;margin-bottom:7px;border-left:3px solid var(--bd2);background:var(--sf2)}
+.co.w{background:var(--wnb);border-left-color:var(--wn)}.co.d{background:var(--dgb);border-left-color:var(--dg)}.co.o{background:var(--okb);border-left-color:var(--ok)}
+.btn{border:1px solid var(--bd);background:var(--sf);padding:6px 11px;border-radius:7px;font-size:12.5px;cursor:pointer;min-height:36px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.btn.phy{background:var(--phy);border-color:var(--phy);color:#fff}.btn.chm{background:var(--chm);border-color:var(--chm);color:#fff}.btn.bio{background:var(--bio);border-color:var(--bio);color:#fff}
+.btn.dg{background:var(--dgb);border-color:var(--dg);color:var(--dg)}.btn.sm{padding:4px 9px;min-height:30px;font-size:11.5px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.stg{background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:8px;margin-bottom:10px;overflow-x:auto}
+.stg svg,.stg canvas{display:block;width:100%;height:auto;background:var(--sf);border-radius:6px}
+.ctrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px}
+.cb{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:7px 9px}
+.cb label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx2);margin-bottom:3px}
+.cb strong{font-family:var(--mono);color:var(--tx)}
+.cb input[type=range]{width:100%;accent-color:var(--ac);cursor:pointer}
+.cb select,.cb input[type=number],.cb input[type=text]{width:100%;height:32px;border:1px solid var(--bd);border-radius:5px;background:var(--sf);padding:0 6px}
+.rds{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px;margin-bottom:9px}
+.rd{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:6px 8px}
+.rd .l{font-size:10.5px;color:var(--tx3)}.rd .v{font-size:14px;font-weight:700;font-family:var(--mono)}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-family:var(--mono)}
+.tbl th,.tbl td{border:1px solid var(--bd);padding:5px 6px;text-align:center;white-space:nowrap}
+.tbl th{background:var(--sf2);font-family:var(--sans);font-weight:600}
+.rs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:5px;max-height:240px;overflow-y:auto;padding:5px;border:1px solid var(--bd);border-radius:7px;background:var(--sf2);margin-bottom:8px}
+.rb{border:1px solid var(--bd);background:var(--sf);border-radius:6px;padding:5px 6px;cursor:pointer;text-align:left;font-size:11px;min-height:44px}
+.rb.on{border:2px solid var(--chm);background:var(--chmb)}
+.st{display:flex;gap:8px;padding:7px 9px;border:1px solid var(--bd);border-radius:7px;margin-bottom:6px;cursor:pointer;font-size:12.5px}
+.st.dn .sn{background:var(--ok);color:#fff}
+.sn{width:20px;height:20px;border-radius:50%;background:var(--sf2);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+textarea.ntx{width:100%;min-height:130px;border:1px solid var(--bd);border-radius:7px;padding:8px;background:var(--sf2)}
+@media(max-width:920px){.wb{grid-template-columns:1fr}.dc{max-height:none}.stats{grid-template-columns:1fr 1fr}.llg{grid-template-columns:1fr}}
+@media print{.hd,.row,.ctrs{display:none!important}.wb{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== 88 High School Experiments (人教版新课标必修+选择性必修+高考衍生改装) =====
+Fields: [id, sub(p/c/b), type(0必做/1改装), mod, title, eng, pre, purpose, principle, eq, steps, err, ext] */
+const RAW_EXP = [
+["P01","p",0,"必修一·运动学","探究小车速度随时间变化的规律","ticker",{m:0.08,M:0.4,mu:0.04,th:0},"练习打点计时器与纸带处理，作v-t图求加速度","T=0.02×5=0.1s；vₙ=(xₙ+xₙ₊₁)/2T；逐差法a=[(x₄+x₅+x₆)-(x₁+x₂+x₃)]/9T²","打点计时器,纸带,小车,长木板,刻度尺","①先固定共线②先通电后放手③末段按住断电④每5点取计数点⑤固定零刻度读累计坐标","f<50Hz按50Hz算→a偏大；接直流不打点；先放后通漏点","不足6段舍首/末用4段逐差；可改手机慢动作摄像"],
+["P02","p",1,"必修一·运动学","光电门测量瞬时速度与加速度","ticker",{m:0.06,M:0.35,mu:0,th:8},"用极短时间平均速度逼近瞬时速度","v=d/Δt；a=(v₂²-v₁²)/2L=(d²/2L)(1/Δt₂²-1/Δt₁²)","气垫导轨,双光电门,遮光条,游标卡尺","①调平导轨(Δt₁≈Δt₂)②测d与L③释放记录Δt₁,Δt₂④对比不同遮光条宽度","v=d/Δt为时间中点速<位移中点速；遮光条倾斜→d'偏大→v偏小","单光电门变释放距作1/Δt²-x线斜率求g"],
+["P03","p",0,"必修一·相互作用","探究弹簧弹力与形变量的关系","hooke",{m:"hooke"},"验证胡克定律F=kx并求劲度系数k","F=k(l-l₀)，F-l图斜率k不受自重影响，截距含自重效应","弹簧,铁架台,钩码,刻度尺","①竖直悬挂测原长l₀②逐加钩码记录(l,F)③作F-l直线求k","水平测l₀竖直挂→横截距偏大但k不变；超弹性限度曲线弯","串联1/k=1/k₁+1/k₂，并联k=k₁+k₂"],
+["P04","p",0,"必修一·相互作用","探究两个互成角度力的合成规律","hooke",{m:"para"},"等效替代验证平行四边形定则","两分力F₁,F₂拉至O点与单力F'拉至同一O点等效","橡皮条,两弹簧测力计,木板,白纸,细绳","①白纸定A点②两力拉至O记方向示数③单力拉至同一O记F'④作图示对比F与F'","夹角宜60°~120°；F'必沿AO，对角线F可略偏","单测力计配细绳或三力汇交拉密法也可验证"],
+["P05","p",0,"必修一·牛顿定律","探究加速度与力、质量的关系","ticker",{m:0.05,M:0.5,mu:0.08,th:4.6},"控制变量法验证a=F/m","mg=(M+m)a，T=Mmg/(M+m)；仅m≪M时T≈mg","小车,长木板,打点计时器,槽码,垫木","①垫木平衡阻力(无钩码连纸带匀速)②定M变m作a-F图③定m变M作a-1/M图","未平衡→F轴正截距；过度→a轴正截距；大m未远小于M→上端下弯","改变M后无需重新平衡阻力(m约去)"],
+["P06","p",1,"必修一·牛顿定律","力传感器/动滑轮改装测a-F关系","ticker",{m:0.25,M:0.4,mu:0,th:0},"消除m≪M近似限制","传感器直读拉力T(动滑轮模型车受合力2F)，a与T严格线性","力传感器,动滑轮,气垫导轨,光电门","①调平导轨校零传感器②可取m≥M记录T与a③对比a-mg曲线与a-T直线","动滑轮双股绳合力为2F非F；传感器随车须计入总M","也可车内钩码逐个移至绳端保持总M+m恒定"],
+["P07","p",0,"必修二·抛体","探究平抛运动的特点","motion",{m:"proj"},"验证水平匀速、竖直自由落体","x=v₀t,y=½gt²⇒v₀=x√(g/2y)","斜槽,重垂线,钢球,白纸,复写纸","①调末端水平(球静置不滚)②重垂线定y轴③同一位置静止释放描点","末端不水平变斜抛；原点须为球心投影(高r)；斜槽不必光滑","双球撞击法同步验等时性"],
+["P08","p",1,"必修二·抛体","无抛出点频闪照片求v₀与g","motion",{m:"proj"},"由等水平距三点反推T,v₀,g及原点","Δy=gT²⇒T=√(Δy/g),v₀=Δx/T,vBy=(y₁+y₂)/2T","频闪照片方格轨迹,刻度尺","①选等距三点A,B,C②读yAB,yBC求Δy③算T,v₀,vBy检验A是否为起点","y₁:y₂:y₃≠1:3:5时A非抛出点！切忌直接用y=½gT²","斜面平抛结合tanθ=gt/2v₀"],
+["P09","p",0,"必修二·圆周","探究向心力与r,ω,m的关系","motion",{m:"cent"},"控制变量探究F=mω²r","皮带传动v等⇒ω₁R₁=ω₂R₂","向心力演示器,两钢球,一铝球","①等ω等r变m②等ω等m变r(2:1)③等m等r套半径2:1塔轮(ω比1:2,F比1:4)","小塔轮角速度大别记反；手柄须匀速摇动","可用手机加速度传感器或圆锥摆拉力计"],
+["P10","p",0,"必修二·机械能","验证机械能守恒定律","ticker",{m:0,M:0.3,mu:0.015,th:90},"重物自由下落验证ΔEk=ΔEp","gh=½v²(1,2点间距≈2mm)或gΔh=½(vB²-vA²)","重锤,竖直打点计时器,纸带,刻度尺","①竖直夹紧防摩擦②先通电后释放③选首距≈2mm纸带④用平均速求v作½v²-h图","禁循环用v=gt/√2gh算速度；先放后通会致ΔEk>ΔEp","½v²-h斜率直接测当地g"],
+["P11","p",1,"必修二·机械能","气垫导轨/斜面光电门验守恒与测μ","ticker",{m:0.1,M:0.4,mu:0.15,th:20},"连接体系统守恒及斜面动能定理测μ","mgL=½(M+m)(v₂²-v₁²)；μ=tanθ-(v₂²-v₁²)/2gLcosθ","气垫导轨/斜面,双光电门,滑块,重物","①调平测守恒计入(M+m)②倾斜测v₁,v₂联立求μ","漏计重物动能½mv²会误判不守恒；高差ΔH/S比量角器更准","结合压缩弹簧可测弹性势能½kx²"],
+["P12","p",0,"选必一·动量","验证动量守恒(斜槽平抛碰撞)","motion",{m:"coll"},"射程代替初速验证正碰动量守恒","m₁·OP=m₁·OM+m₂·ON(须m₁>m₂)","斜槽,重垂线,等大异质量两球,圆规","①测m₁>m₂调末端水平②单放m₁撞10次圈P③正碰10次圈M,N④验动量","m₁<m₂会反弹滚回；须最小圆法找平均落点","弹性碰撞还满足OP+OM=ON"],
+["P13","p",1,"选必一·动量","气垫导轨碰撞与恢复系数e测定","motion",{m:"coll"},"弹性/非弹性/完全非弹性对比","e=(v₂'-v₁')/(v₁-v₂)；粘合e=0动能损最大","气垫导轨,双光电门,两滑块,橡皮泥/弹簧片","①调平导轨②弹簧片弹性碰③橡皮泥完全非弹性碰④记录速度正负号","反弹再过门须手动加负号！","细线绑压缩弹簧烧断可验反冲/爆炸"],
+["P14","p",0,"选必一·振动","用单摆测量重力加速度","osc",{m:"pend"},"测单摆周期并作T²-L图求g","T=2π√(L/g),L=l+d/2,斜率k=4π²/g","细线,金属球,夹片,游标卡尺,秒表","①夹紧测l+d/2②摆角<5°③最低点数0累记30~50次④作T²-L线","漏加r→g偏小(斜率法可消除！)；计数起点数成1→g偏大","大角度/圆锥摆等效摆长变化分析"],
+["P15","p",1,"选必一·振动","不规则摆球ΔL-ΔT²测g与大角效应","osc",{m:"pend",th:20},"消除未知重心偏移δ及非线性对比","g=4π²(l₂-l₁)/(T₂²-T₁²)；大角修正T≈T₀(1+¼sin²(θ/2))","不规则物块,细线,光电门/秒表","①测两组不同线长l₁,l₂对应周期②观察大摆角误差百分比","重心随挂法变须保持挂点不变","可配最低点光电门自动测半周期"],
+["P16","p",0,"选必一·光学","测量玻璃的折射率(插针法)","optics",{m:"slab"},"插针确定折射光路测n","n=sinθ₁/sinθ₂=单位圆d₁/d₂","平行玻璃砖,4枚大头针,白纸,量角器","①描边aa',bb'②插P₁,P₂③透过插P₃,P₄挡像④连OO'测角求n","bb'画宽→θ₂偏大→n偏小；上下整体平移不影响","半圆玻璃砖测临界角法更简便"],
+["P17","p",0,"选必一·光学","用双缝干涉测量光的波长","optics",{m:"slit"},"测单色光条纹间距计算λ","Δx=Lλ/d⇒λ=d·Δx/L；1→n条为n-1个间隔","光具座,光源,滤光片,单/双缝,测量头","①调共轴单双缝平行②插滤光片③测量头测x₁到x₆除以5得Δx","误把条纹数当间隔数；忘mm/m/nm换算","浸入折射率n液体中Δx变为Δx/n"],
+["P18","p",1,"选必一·光学","半圆玻璃砖全反射临界角与薄透镜","optics",{m:"tir"},"测C求n=1/sinC及透镜成像","sinC=1/n；1/u+1/v=1/f","半圆玻璃砖,激光,角度盘,凸透镜","①沿半径正对圆心入射②转至折射光刚消失读C③切换透镜验虚实像","未正对圆心会在弧面偏折；复色光紫光先全反射","拓展劈尖干涉测金属丝直径d=Lλ/2Δx"],
+["P19","p",0,"必修三·电学","游标卡尺与螺旋测微器读数训练","gauge",{t:"vernier"},"掌握精度与估读规则","游标10/20/50分度(0.1/0.05/0.02不估读)；千分尺0.01(估读至0.001)","游标卡尺,螺旋测微器","①校零②游标看对齐格k③千分尺看0.5mm线是否露出+可动估读","漏读0.5mm半刻度；游标多估读/千分尺少估读","练习模式下可随机出题反复考核"],
+["P20","p",0,"必修三·电学","测量金属丝的电阻率","circ",{l:"res"},"伏安法测R结合d,l求ρ","ρ=πUd²/4Il；判据√(RaRv)：小外大内","金属丝,千分尺,电流表,电压表,滑变","①多处测d取均值②短时小电流测U-I③测接入有效长度l","外接偏小(V分流)；内接偏大(A分压)；通电发热ρ偏大","试触法看ΔU/U与ΔI/I相对变化选接法"],
+["P21","p",0,"必修三·电学","描绘小灯泡的伏安特性曲线","circ",{l:"bulb"},"分压从0测非线性I-U曲线","必须用分压外接；灯丝随温度升高电阻增大","小灯泡,低压电源,小阻滑变,双表","①滑片归零保护②低电压密集取点③平滑曲线连点","误用限流；误用切线斜率求电阻(应取与原点连线斜率！)","叠电源U=E-Ir线交点为实际工作点"],
+["P22","p",0,"必修三·电学","练习使用多用电表","circ",{l:"mm"},"欧姆调零换挡与测电阻/二极管","红进黑出；欧姆挡黑表笔接内部正极！中值R中=R内","指针多用电表,电阻,二极管,黑箱","①机械调零②选挡(近中央)③短接欧姆调零④换挡重调⑤用完置OFF/交流高压","电池老化E降→仍可调零但测同阻偏大；手捏表笔偏小","可排查黑箱内电源/二极管/电容"],
+["P23","p",0,"必修三·电学","测量电源电动势和内阻(伏安法)","circ",{l:"emf"},"作U-I图求E与r并析误差","U=E-Ir；外接(r≪Rv)E/r都偏小；内接(Ra≪r)E准r偏大","旧干电池,滑变,双表,开关","①干电池选外接②防短路滑片最大开始③短时快测作U-I图","纵轴起点非0时绝不能直接截距除横截距求r！","水果电池大内阻必须改用内接法"],
+["P24","p",1,"必修三·电学","伏阻法/安阻法线性化测E与r","circ",{l:"ealt"},"单电表配电阻箱线性化变形","安阻1/I=R/E+(r+Ra)/E；伏阻1/U=(r/E)(1/R)+1/E","电源,电阻箱,单表,保护电阻R₀","①选安阻或伏阻②加R₀防0Ω短路③描倒数线求斜率截距","忘扣保护电阻R₀与表内阻Ra","亦可用R-1/I或U-U/R等多种变形"],
+["P25","p",1,"必修三·电学","半偏法测电流表/电压表内阻","circ",{l:"half"},"掌握操作步骤及系统误差推导","测rg并联(R₁≫R₂)偏小；测Rv串联(R₁≪Rv)偏大","9V电源,G/V表,大滑变R₁,电阻箱R₂,双开关","①先调R₁满偏②锁定R₁不动③通/断S₂调R₂半偏","调R₂时误动R₁；电源E太小误差放大","单刀双掷等效替代法无系统误差"],
+["P26","p",1,"必修三·电学","电表改装与逐点校准","circ",{l:"conv"},"扩量程分压/分流计算与校准","R串=U/Ig-Rg；R并=IgRg/(I-Ig)；校准必用分压","G表,电阻箱,标准表,滑变","①计算并调好电阻箱②分压电路逐点比对标准表","改V表示数偏大→调大R串；改A偏大→调小R并","多抽头切换即多用电表雏形"],
+["P27","p",1,"必修三·静电场","电容器充放电及I-t面积测电容","circ",{l:"rc"},"观察τ=RC指数曲线并积分求Q","Q=∫idt⇒C=Q/U；i(t)=(E/R)e^(-t/RC)","电解电容,大阻R,双掷开关,电流传感器","①S→1充电看衰减②S→2反向放电③数方格面积求Q","电解电容极性反接；增R不改变Q但延长时间","断电后改d/εr(Q不变)对比连电源(U不变)"],
+["P28","p",0,"选必二·电磁感应","探究影响感应电流方向的因素","circ",{l:"lenz"},"验证楞次定律“增反减同”","试触确定G偏转与电流关系；来拒去留","螺线管,条形磁铁,G表,干电池+大电阻","①试触定流向②查绕向③分别插/拔N与S极记录","漏试触定关系；混淆“阻碍变化”与“阻止磁场”","双线圈互感接/断开关与移滑片同效"],
+["P29","p",0,"选必二·交流电","探究变压器电压与匝数关系","circ",{l:"tf"},"验证U₁/U₂≈n₁/n₂及损耗","铁芯闭合减漏磁，硅钢片减涡流，仅限交流","可拆变压器,低压交流源,交流电压表","①低压交流闭合铁芯测多抽头②拆铁芯条看骤降③切直流看U₂=0","接直流U₂=0且烧原线圈；误用直流挡测交流","通电严禁拔铁芯；高压侧防触电"],
+["P30","p",0,"选必二·传感器","利用传感器制作自动控制装置","circ",{l:"sen"},"LDR光敏/NTC热敏分压与继电器","光照增强LDR↓；升温NTC↓；达阈值吸合","LDR,NTC,电位器Rp,继电器,LED","①切换光控/温控②调光强/温度看分压Uout③调Rp改阈值","天更黑才亮(下臂LDR高电平触发)须调大Rp","拓展PTC与霍尔元件测B"],
+["P31","p",0,"选必三·热学","油膜法估测油酸分子大小","osc",{m:"oil"},"单分子膜d=V纯/S估10⁻¹⁰m","V纯=(1/N)·φ；数格过半计1不足舍去","油酸酒精溶液,量筒,浅水盘,痱子粉,方格纸","①测每mL滴数②薄撒粉滴1滴③描轮廓数格求d","粉太厚未散开→d偏大；酒精挥发→按旧φ算d偏小","前提：球形、单层紧密无隙"],
+["P32","p",0,"选必三·热学","探究等温p-V关系(玻意耳定律)","osc",{m:"boyle"},"验证pV=C及p-1/V线性","T,n恒定缓慢推拉防温变与漏气","注射器,气压计,润滑油","①润滑密封记V₀,p₀②缓慢压缩③作p-1/V图检直线","漏计胶管容积致截距偏；漏气→pV变小下弯；快压升温上弯","拓展等容查理/等压盖吕萨克"],
+["C01","c",0,"必修一·物质的量","配制一定物质的量浓度溶液","csol",{},"容量瓶8步操作与误差定量分析","c=n/V；n偏小或V偏大→c偏低","容量瓶(注明规格),烧杯,玻璃棒,滴管,天平","检漏→计算→称/量→溶解→冷却→引流转移→洗涤2-3次→定容平视→摇匀","仰视定容偏低/俯视偏高；未冷却偏高；未洗偏低；摇匀补水偏低；瓶内有水无影响","量筒俯仰与容量瓶读数相反"],
+["C02","c",0,"必修一·分离提纯","粗盐提纯与除杂试剂顺序","cbench",{p:"crude"},"沉淀法除Ca²⁺,Mg²⁺,SO₄²⁻","BaCl₂必在Na₂CO₃之前！盐酸必在过滤之后！","烧杯,漏斗,蒸发皿,BaCl₂,NaOH,Na₂CO₃,HCl","①溶②加过量BaCl₂/NaOH/Na₂CO₃③过滤洗涤④加盐酸中和⑤蒸发较多固体停热","BaCl₂在碳酸钠后混Ba²⁺；过滤前加酸溶沉淀","检洗净取末次洗涤液测Cl⁻或SO₄²⁻"],
+["C03","c",0,"必修一·分散系","Fe(OH)₃胶体制备与丁达尔效应","cbench",{p:"coll"},"制备胶体并区分溶液","FeCl₃+3H₂O=(△)=Fe(OH)₃(胶体)+3HCl(不写↓↑)","沸水,饱和FeCl₃,烧杯,激光笔","①蒸馏水煮沸②滴加5-6滴饱和FeCl₃③呈透明红褐立即停热④激光对比","禁搅拌禁久煮(聚沉)；禁用自来水；本质是1~100nm而非丁达尔","明矾净水、卤水点豆腐皆属聚沉"],
+["C04","c",0,"必修一·金属","焰色试验(Na,K,Cu,Ca等)","cbench",{p:"flame"},"识别元素特征焰色(物理变化)","洗→烧→蘸→烧→观；K须透蓝色钴玻璃滤黄光","铂丝/无锈铁丝,稀盐酸,蓝色钴玻璃,酒精灯","①稀盐酸洗丝②外焰灼烧无色③蘸样观色(K透钴玻璃)④换样重洗","禁用稀硫酸洗丝(难挥发)；Na黄光掩盖K紫光","属元素性质物理变化；玻璃棒含Na禁用"],
+["C05","c",0,"必修一·氯","氯气实验室制取净化收集尾气","cbench",{p:"cl2"},"成套装置与除杂顺序","MnO₂+4HCl(浓)=(△)=MnCl₂+Cl₂↑+2H₂O","烧瓶,分液漏斗,饱和食盐水,浓H₂SO₄,NaOH","①查气密性②加热制气③先饱和食盐水除HCl再浓硫酸干燥④向上排空气⑤NaOH吸收","变稀即停故4molHCl产Cl₂<1mol；除杂干燥顺序禁反；尾气禁石灰水","KMnO₄/KClO₃+浓HCl常温快制"],
+["C06","c",1,"必修一·氯","氯气漂白本质与卤素置换一体化","cbench",{p:"cl2m"},"证HClO漂白及Cl₂>Br₂>I₂","Cl₂+H₂O⇌HCl+HClO；置换反应","干燥/湿红布,NaBr,KI,淀粉,NaOH棉","①干布不褪湿布褪②通NaBr变橙黄③淀粉KI变蓝④尾气吸收","过量Cl₂会穿透NaBr直接氧化I⁻干扰证明Br₂>I₂","对比SO₂可逆漂白与HClO不可逆"],
+["C07","c",0,"必修一·铁","Fe(OH)₂制备与防氧化改装","cbench",{p:"fe2"},"观察白→灰绿→红褐变色及隔氧","4Fe(OH)₂+O₂+2H₂O=4Fe(OH)₃","FeSO₄(加铁粉),煮沸NaOH,煤油/苯,长滴管","①煮沸除氧②苯液封长滴管液面下滴加③双管法先H₂排空再关夹压液","禁改用CCl₄液封(密度大沉底)；关止水夹过早仍氧化","电解法：Fe作阳极石墨作阴极苯液封"],
+["C08","c",0,"必修一·铁","Fe³⁺/Fe²⁺检验与铁三角转化","cbench",{p:"iron"},"掌握共存时检验策略","Fe³⁺用KSCN血红；Fe²⁺用K₃[Fe(CN)₆]蓝沉淀","FeCl₃,FeSO₄,KSCN,K₃[Fe(CN)₆],H₂O₂,Fe","①检Fe³⁺②检Fe²⁺③氯水/H₂O₂氧化Fe²⁺④Fe/Cu还原Fe³⁺","FeCl₂禁单用KMnO₄检(Cl⁻干扰褪色!)；过量氯水破坏SCN⁻","Fe³⁺与Fe²⁺共存时分两份分别检验"],
+["C09","c",0,"必修一·钠","金属钠与过氧化钠性质探究","cbench",{p:"na"},"浮熔游响红及Na₂O₂漂白供氧","2Na+2H₂O=2NaOH+H₂↑；2Na₂O₂+2H₂O=4NaOH+O₂↑","Na,Na₂O₂,酚酞水,脱脂棉,CO₂","①吸干煤油切绿豆大(余钠放原瓶!)②投酚酞水③Na₂O₂滴酚酞水先红后褪","钠失火用干沙土禁水/CO₂；1molNa₂O₂仅转1mol e⁻","套管实验比Na₂CO₃与NaHCO₃热稳"],
+["C10","c",0,"必修一·周期律","同周期/主族元素性质递变","cbench",{p:"per"},"验证Na>Mg>Al与S>C>Si","比较最高价含氧酸酸性(强酸制弱酸)","打磨Mg/Al,HCl,AlCl₃,氨水,Na₂SiO₃,CO₂","①砂纸打磨②比酸速率③AlCl₃加NaOH/氨水④H₂SO₄+Na₂CO₃→Na₂SiO₃","禁忘打磨氧化膜；禁以HCl>H₂CO₃证Cl>C(非最高价含氧酸)","盐酸制CO₂须饱和NaHCO₃除HCl"],
+["C11","c",0,"必修二·硫","二氧化硫制备、性质及漂白可逆","cbench",{p:"so2"},"酸性/还原/氧化/可逆漂白","Na₂SO₃+70%H₂SO₄→SO₂；品红加热复红","Na₂SO₃,70%H₂SO₄,品红,KMnO₄,石蕊,H₂S","①通石蕊只红不褪②品红褪色加热复红③KMnO₄褪色(还原)④H₂S析黄S(氧化)","SO₂不漂白指示剂；混CO₂须品红→KMnO₄→品红→石灰水","Cu+浓H₂SO₄冷却后须沿壁倒入水中"],
+["C12","c",0,"必修二·氮","氨气制备干燥与喷泉实验","cbench",{p:"nh3"},"固固加热制NH₃与负压喷泉","2NH₄Cl+Ca(OH)₂=(△)=CaCl₂+2NH₃↑+2H₂O","大试管(略下倾),碱石灰,圆底烧瓶,酚酞","①碱石灰干燥(禁CaCl₂/浓硫酸)②向下排空气加棉花③湿红石蕊验满④挤水 trigger 喷泉","管口未塞棉花难收满；单热NH₄Cl重化合；烧瓶不干失败","标况喷泉满瓶c=1/22.4≈0.045mol/L"],
+["C13","c",0,"必修二·氮","铜与稀/浓硝酸及NO/NO₂转化","cbench",{p:"hno3"},"比较NO无色遇空气红棕与NO₂","3Cu+8HNO₃(稀)=3Cu(NO₃)₂+2NO↑+4H₂O","铜丝,稀/浓HNO₃,注射器,NaOH尾气","①无氧出无色NO②吸空气瞬变红棕NO₂③对比浓硝酸产绿液稀释变蓝","NO仅排水收集；NO₂仅向上排空气；Fe/Al常温钝化是化学变化","4NO₂+O₂+2H₂O=4HNO₃完全吸收"],
+["C14","c",0,"必修二·速率","探究影响化学反应速率因素","cbench",{p:"rate"},"控制变量比较浓度/温度/催化剂","Na₂S₂O₃+H₂SO₄=Na₂SO₄+S↓+SO₂↑+H₂O","Na₂S₂O₃,H₂SO₄,H₂O₂,MnO₂,FeCl₃,水浴","①补蒸馏水保总体积等②变水浴测×消失时间③对比催化剂放O₂快慢","变浓度忘补水破坏硫酸浓度恒定；禁随便换HNO₃","恒容充惰气速率不变，恒压减小"],
+["C15","c",0,"必修二·电化学","简易原电池与盐桥双液电池","celec",{m:"gal"},"正负极/电子离子流向与E°","电子外电路负→正；阳离子正极阴离子负极","Zn/Fe/Cu/Ag/Al/C,盐桥,G表,电解液","①对比单液衰减与盐桥稳流②测试Mg-Al-NaOH(Al作负极!)","电子绝不进溶液！NaOH中Al能反应作负极","拓展氢氧燃料电池介质电极方程"],
+["C16","c",0,"必修二·有机","乙酸乙酯制备与饱和Na₂CO₃作用","cbench",{p:"ester"},"酸脱羟基醇脱氢酯化反应","CH₃COOH+C₂H₅OH⇌CH₃COOC₂H₅+H₂O","乙醇,浓H₂SO₄,乙酸,碎瓷片,饱和Na₂CO₃","①乙醇→慢加浓H₂SO₄→冷却加乙酸→碎瓷片②导管悬停液面上防倒吸③分液","先加浓硫酸飞溅；导管插液面下倒吸；NaOH促水解不可代Na₂CO₃","饱和Na₂CO₃：中和酸/溶醇/降酯溶解度"],
+["C17","c",0,"必修二·有机","银镜反应与新制Cu(OH)₂检醛基","cbench",{p:"ald"},"掌握水浴加热与现配现用","RCHO+2[Ag(NH₃)₂]OH=(水浴△)=2Ag↓+…","洁净试管,AgNO₃,稀氨水,NaOH,CuSO₄","①氨水滴至沉淀恰好溶②加醛热水浴静置③碱过量配Cu(OH)₂煮沸","银氨久置易爆炸；新制Cu(OH)₂须碱过量；蔗糖阴性","1mol甲醛HCHO还原4mol Ag"],
+["C18","c",1,"必修二·有机","淀粉水解及水解程度双管检验","cbench",{p:"str"},"先中和酸再检葡萄糖标准流程","检淀粉直接滴碘；检糖须先NaOH中和至碱","淀粉,稀H₂SO₄,NaOH,碘水,Cu(OH)₂","①份A直接加碘检残留②份B先加NaOH碱化再加新制Cu(OH)₂煮沸","先NaOH再碘→I₂与NaOH反应假阴性；未中和加Cu(OH)₂无效","与溴乙烷检Br⁻并称调pH双胞胎"],
+["C19","c",0,"选必一·热效应","中和反应反应热的测定","ctit",{m:"cal"},"简易量热计测ΔH=-Q/n","Q=4.18(V₁+V₂)Δt；NaOH略过量确保H⁺反应完","保温杯量热计,环形玻璃搅拌器,温度计","①测酸洗擦干再测碱取t₁均②一次倒入③玻璃搅拌记最高t₂④3次均值","金属搅拌器散热|ΔH|偏小(ΔH偏大)；浓硫酸放热|ΔH|偏大；醋酸吸热|ΔH|偏小","极其区分放热量|ΔH|与带负号ΔH"],
+["C20","c",0,"选必一·水溶液","酸碱中和滴定(曲线与误差)","ctit",{m:"tit"},"电荷守恒曲线与0.01mL读数","强碱滴弱酸选酚酞；强酸滴弱碱选甲基橙","酸/碱式滴定管,锥形瓶,酚酞,甲基橙","①水洗润洗排气泡读V₁②左手活塞右手摇眼盯液③半分钟不褪记V₂","锥形瓶润洗偏高；标准管未润洗偏高；尖嘴气泡消偏高；终仰视偏高","酸管禁盛碱，碱橡胶管禁盛KMnO₄"],
+["C21","c",1,"选必一·定量","氧化还原滴定(KMnO₄/间接碘量)","ctit",{m:"red"},"自指示与淀粉终点突变","MnO₄⁻+5Fe²⁺+8H⁺→Mn²⁺+5Fe³⁺；I₂+2S₂O₃²⁻→2I⁻","酸式棕色管,KMnO₄,草酸,Na₂S₂O₃,淀粉","①KMnO₄稀硫酸酸化②微热自催化③碘量法近淡黄再加淀粉","酸化误用HCl(Cl⁻耗KMnO₄偏高)；误用HNO₃氧化草酸","紫黑不透明液统一读两侧最高点"],
+["C22","c",0,"选必一·平衡","温度/浓度/压强对化学平衡影响","celec",{m:"eq"},"勒夏特列原理颜色实时验证","2NO₂(红棕)⇌N₂O₄(无色) ΔH<0；Fe³⁺+3SCN⁻⇌血红","NO₂双球,冷热水浴,注射器,FeCl₃,KSCN","①切换体系②调温/压/浓度看Q与K变化及颜色瞬变","压缩NO₂先骤深后略浅但仍比原平衡深！加KCl不移动Fe(SCN)₃","催化剂只加快率不移平衡"],
+["C23","c",0,"选必一·水解","盐类水解影响因素与双水解","cbench",{p:"hyd"},"越稀越水解越热越水解","CO₃²⁻+H₂O⇌HCO₃⁻+OH⁻；Al³⁺+3HCO₃⁻=Al(OH)₃↓+3CO₂↑","Na₂CO₃,酚酞,Al₂(SO₄)₃,NaHCO₃","①加热含酚酞纯碱液加深②混合Al³⁺与HCO₃⁻产泡沫","越稀α增大但c(OH⁻)减小；蒸干FeCl₃灼烧得Fe₂O₃","制无水FeCl₃须干燥HCl气流"],
+["C24","c",0,"选必一·Ksp","沉淀溶解平衡与逐级转化","cbench",{p:"ksp"},"AgCl→AgI→Ag₂S及BaSO₄逆转化","Ksp越小越易生成；高浓度CO₃²⁻满足Q>Ksp也可逆转","AgNO₃,NaCl,KI,Na₂S,饱和Na₂CO₃","①过量NaCl得AgCl②加KI变黄AgI③加Na₂S变黑Ag₂S","若AgNO₃过量直接沉淀而非转化！必验证清液无Ag⁺","pH完全沉淀标准c≤10⁻⁵mol/L"],
+["C25","c",0,"选必一·电化学","电解饱和食盐水与金属防护","celec",{m:"ely"},"氯碱工业阴极酚酞红阳极Cl₂","阳极2Cl⁻-2e⁻=Cl₂↑；阴极2H₂O+2e⁻=H₂↑+2OH⁻","直流源,碳棒/Cu/Fe,饱和NaCl,酚酞,淀粉KI","①通电看阳极蓝试纸阴极红②换Cu阳极对比金属溶解","活泼阳极自身失电子非放氧！外加电流钢接负极","阳离子交换膜隔Cl₂与NaOH/H₂"],
+["C26","c",0,"选必二·结构","配合物[Cu(NH₃)₄]²⁺制备与外界检验","cbench",{p:"cpl"},"认识配位键与内外外界区别","Cu²⁺+4NH₃=[Cu(NH₃)₄]²⁺(深蓝)","CuSO₄,浓氨水,95%乙醇,AgNO₃","①滴少氨出浅蓝沉淀②过量变深蓝透明③加乙醇析深蓝晶体","1mol [Cr(H₂O)₅Cl]Cl₂加AgNO₃只析2mol AgCl","乙醇仅降溶解度析晶不反应"],
+["C27","c",0,"选必三·分离","萃取分液、蒸馏与重结晶","cbench",{p:"ext"},"密度判上下层及蒸馏要点","CCl₄下层/苯上层；下口放下上口倒上","分液漏斗,蒸馏烧瓶,冷凝管,温度计,碎瓷片","①检漏振荡放气②开上塞再放下层③蒸馏水银球支管口水下进上出","乙醇与水互溶不能萃取；漏碎瓷片须冷却再补","重结晶苯甲酸：热溶→趁热过滤→冷析"],
+["C28","c",0,"选必三·烃醇","乙醇催化氧化与170℃消去制乙烯","cbench",{p:"eth"},"黑铜变红与除SO₂防干扰","C₂H₅OH=(浓H₂SO₄/170℃)=CH₂=CH₂↑+H₂O","铜丝,乙醇,浓H₂SO₄,温度计,NaOH洗气,溴水","①灼黑铜插乙醇复红②1:3升170℃③NaOH洗SO₂④溴水褪色","消去温度计液面下！忘除SO₂致KMnO₄假阳性","140℃副产物为乙醚"],
+["C29","c",0,"选必三·卤代烃","溴乙烷水解与消去检卤素/烯","cbench",{p:"hal"},"酸化除OH⁻及水洗除乙醇","水解加HNO₃酸化再AgNO₃；消去水洗除乙醇再KMnO₄","溴乙烷,NaOH水/醇,HNO₃,AgNO₃,KMnO₄","①水解冷却加过量HNO₃再AgNO₃淡黄②消去水洗再检烯","禁直接AgNO₃(析Ag₂O)；禁HCl/H₂SO₄酸化","改用溴水检乙烯无需水洗除乙醇"],
+["C30","c",1,"高考综合·改装","未知离子/气体鉴别与恒压防倒吸","cbench",{p:"unk"},"先水后干防干扰及先酸后钡","无水CuSO₄首检水；过量HCl排干扰后BaCl₂检SO₄²⁻","恒压漏斗,安全瓶,无水CuSO₄,BaCl₂,HCl","①水→SO₂→除SO₂→CO₂→干燥→H₂/CO②恒压支管平衡气压","硝酸+Ba(NO₃)₂会把SO₃²⁻氧化误判为SO₄²⁻","量气读数：室温+调平液面+平视"],
+["B01","b",0,"必修一·走近细胞","高倍显微镜观察几种细胞","micro",{sp:"onion",sol:"w",mag:100},"低倍换高倍流程与放大倍数","放大指长度宽度；偏哪移哪；高倍禁动粗准焦","显微镜(10×,4/10/40×),洋葱表皮,口腔上皮","①对光低倍找②移中央③转高倍④调光圈+细准焦","充满64个100×→400×剩64/16=4个(一行剩16)","污点判断：移片/转目镜/不在则物镜"],
+["B02","b",0,"必修一·细胞分子","检测糖类、脂肪和蛋白质","bassay",{m:"bio"},"斐林/双缩脲/苏丹Ⅲ/碘液规范","斐林等混现配50-65℃水浴；双缩脲先A后B不加热","苹果,蔗糖,花生,豆浆,斐林,双缩脲,苏丹Ⅲ,50%酒精","①还原糖选浅色苹果②脂肪50%酒精洗浮色③蛋白先A1mL后B4滴","西瓜自身红干扰；蔗糖非还原糖；B液过量呈蓝色","双缩脲检肽键≥2(三肽及以上)"],
+["B03","b",0,"必修一·细胞结构","观察叶绿体和细胞质流动","micro",{sp:"elodea",sol:"w",mag:400},"嫩黑藻直接制片看环流","光照室温加速流动；旋转180°环流方向不变！","新鲜黑藻(带水),显微镜,玻片","①滴水展平嫩叶②低找高观椭球叶绿体绕液泡环流","萎蔫干涸停止流动；误将顺/逆时针环流反转","健那绿B可活体蓝绿染线粒体"],
+["B04","b",0,"必修一·输入输出","质壁分离与复原(含KNO₃)","micro",{sp:"onion",sol:"suc03",mag:400},"引流法探究原生质层半透性","原生质层=细胞膜+液泡膜+其间细胞质(不含壁与核)","紫洋葱外表皮,0.3/0.5g·mL蔗糖,KNO₃,清水","①正常对照②引流0.3蔗糖分离③引流清水复原④试KNO₃自动复原","间隙内是外界蔗糖液非空气；0.5过度失水死亡不复原","根尖分生区无大液泡不能做"],
+["B05","b",1,"必修一·膜通透","细胞液浓度夹逼与台盼蓝验死活","micro",{sp:"onion",sol:"try",mag:400},"梯度等渗法与选择透过性验证","活细胞拒台盼蓝无色，死细胞膜破损染蓝","梯度蔗糖液,0.4%台盼蓝,表皮/口腔细胞","①找刚分离与未分离两梯度区间②比活/死细胞染色","浸泡太久高渗致死破坏活性验证","也可比乙二醇/甘油/蔗糖透膜速率"],
+["B06","b",0,"必修一·酶能量","比较H₂O₂在不同条件分解","bassay",{m:"cat"},"对照原则及酶高效性本质","酶/FeCl₃降活化能(酶更强)；加热供能不降活化能","鲜肝研磨液,FeCl₃,3%H₂O₂,90℃水浴,卫生香","①常温空白②90℃水浴③FeCl₃④鲜肝研磨液看气泡复燃","肝不新鲜失活；滴管混用酶污染FeCl₃管","酶不改变最终反应平衡点"],
+["B07","b",0,"必修一·酶活性","探究温度与pH对酶活性影响","bassay",{m:"enz"},"区分低温可逆与高温不可逆变性","测温用淀粉+碘(禁H₂O₂与斐林)；测pH用H₂O₂(禁淀粉)","淀粉酶,淀粉,碘,H₂O₂,缓冲液,冰/温/沸水","①酶与底物分别保温/调pH后再混合②拖滑块比低温恢复","先混合再调温破坏单一变量；高温不断肽键仍显紫色","含竞争/非竞争抑制剂速率曲线"],
+["B08","b",1,"必修一·酶专一性","淀粉酶对淀粉和蔗糖水解","bassay",{m:"bio",smp:"suc_amy"},"验证酶催化专一性","仅能用斐林试剂(严禁用碘液，蔗糖本就不变蓝！)","淀粉,蔗糖,淀粉酶,斐林试剂","①管1淀粉+酶、管2蔗糖+酶保温②各加斐林水浴","改用碘液彻底失效；注意蔗糖防杂质葡萄糖","也可用同底物配不同酶"],
+["B09","b",0,"必修一·呼吸","探究酵母菌细胞呼吸的方式","bassay",{m:"yeast"},"有氧/无氧对比实验检产物","CO₂用石灰水/BTB(蓝→绿→黄)；酒精用酸重铬酸钾(橙→灰绿)","酵母菌,10%NaOH,BTB,重铬酸钾","①有氧经NaOH除空气CO₂②无氧封口先静置耗余O₂③检测对比","未耗尽的葡萄糖也能还原重铬酸钾呈灰绿干扰！","属互为对照的“对比实验”"],
+["B10","b",1,"必修一·呼吸光合","液滴法测呼吸商RQ与净/总光合","bassay",{m:"rq"},"NaOH瓶+清水瓶+死种子校正","RQ=VCO₂/VO₂；糖有氧=1,脂肪<1,酒精发酵>1","发芽种子,死种子校正,NaOH/NaHCO₃,毛细液滴","①装置1左移VO₂②装置2位移VO₂-VCO₂③自动算RQ","漏死种子物理对照；无法检仅产乳酸无氧呼吸","总光合=净光合+呼吸速率"],
+["B11","b",0,"必修一·光合","绿叶中色素提取和分离(层析)","bassay",{m:"chr"},"无水乙醇提，层析液溶解度分","上→下(宽中窄)：胡萝卜素橙黄/叶黄素黄/a蓝绿最宽/b黄绿","菠菜,无水乙醇,SiO₂,CaCO₃,尼龙布,层析液","①加SiO₂研磨充分+CaCO₃护叶绿素②尼龙布滤③剪角画细齐直④线不没入液","忘CaCO₃→下两条浅；忘SiO₂→全浅；浸没→无带","叶绿素主吸红蓝紫，胡/黄吸蓝紫"],
+["B12","b",0,"必修一·光合","探究环境因素对光合强度影响","bassay",{m:"ps"},"叶圆片上浮法测净光合速率","抽气沉底放NaHCO₃，上浮率反映净产O₂速率","菠菜打孔圆片,注射器,NaHCO₃,LED冷光源","①抽气沉底②设不同灯距/CO₂浓度③计上浮片数/时间","白炽灯散热干扰温度；煮沸水缺CO₂","光补偿点时整株净0，叶肉光合>呼吸"],
+["B13","b",0,"必修一·增殖","观察根尖分生区有丝分裂","micro",{sp:"mito",sol:"w",mag:400},"解离→漂洗→染色→制片四步","选2-3mm正方形紧密区；解离杀死无法看连续动态","洋葱根尖,15%HCl+95%酒精,甲紫/醋酸洋红","①解离3-5min②漂洗10min③甲紫染④压片找各期(间期最多)","先染后漂洗无效；误以为可盯一细胞变后期","中期排赤道板是数染色体最佳期"],
+["B14","b",0,"必修二·遗传规律","性状分离比模拟(双桶抓球)","bgen",{m:"mend"},"模拟分离与随机结合+χ²检验","每桶内D:d=1:1(两桶总数不必相等!)；必放回摇匀","双桶,D/d彩球","①选杂交模式②比小样本(20)与大样本(2000)逼近3:1","忘放回破坏独立概率；误以为两桶总数必相等","含自由组合9:3:3:1及致死2:1"],
+["B15","b",0,"必修二·减数分裂","观察蝗虫精母细胞减数分裂","micro",{sp:"meio",sol:"w",mag:400},"精巢优于卵巢，识别减Ⅰ与减Ⅱ","一数二看三判：奇数减Ⅱ；有同源且联会/分离减Ⅰ","蝗虫精巢固定装片,显微镜","①低倍定位②辨减Ⅰ联会四分体/同源分离与减Ⅱ无同源","减Ⅱ后期染色体暂2n但仍无同源染色体","蝗虫XO型可认单条X染色体"],
+["B16","b",0,"必修二·DNA","DNA结构与半保留复制离心模拟","bgen",{m:"ms"},"¹⁵N/¹⁴N密度梯度离心验证","1代全中带(排全保留)；2代½中+½轻(排弥散)","DNA模型,密度离心仿真","①切换半保留/全保留/弥散②拖代数0~5看条带百分比","¹⁵N无放射性！链占比2/2ⁿ⁺¹与分子占比2/2ⁿ别混","n代含¹⁵N链总占比1/2ⁿ"],
+["B17","b",0,"必修二·变异","低温诱导植物染色体数目变化","micro",{sp:"poly",sol:"w",mag:400},"4℃抑制前期纺锤体形成","卡诺氏液固定→95%酒精洗2次→解离漂洗染色制片","4℃洋葱根尖,卡诺氏液,95%酒精,甲紫","①低温36h②固定③95%酒精洗④同有丝制片找4n细胞","低温不抑制着丝粒分裂！忘95%酒精误用清水","分裂不同步故仅部分细胞加倍"],
+["B18","b",0,"必修二·遗传病","调查常见人类遗传病规范","bgen",{m:"ped"},"区分发病率与遗传方式抽样","选发病率高单基因病；发病率=人群随机；方式=患者家系","人群抽样表,系谱判断演练","①演练无中生有隐性/有中生无显性②防误用家系算发病率","去患者家系算发病率严重偏高；先天≠遗传","伴Y传男，线粒体母系遗传"],
+["B19","b",0,"选必一·稳态","模拟生物体维持pH的稳定","bassay",{m:"buf"},"对比自来水/缓冲液/肝匀浆","HCO₃⁻/H₂CO₃缓冲对使pH波动极小","自来水,磷酸缓冲液,肝匀浆,HCl,NaOH","①每5滴测pH至30滴②洗净换另一侧测","忘换侧清洗；缓冲容量有限过量仍突变","乳酸→NaHCO₃中和产生CO₂呼出"],
+["B20","b",0,"选必一·植物调节","生长调节剂对插条生根作用","bassay",{m:"aux"},"预实验与低促高抑曲线","浸泡(低浓)vs沾蘸(高浓)；预实验不能减误差！","NAA/2,4-D,等芽枝条,清水对照","①选浸泡/沾蘸②拖浓度看生根数峰值与抑制段","形态学上下端插反！误称预实验减误差","同一促进效果常对应高低两浓度"],
+["B21","b",1,"选必一·植物调节","胚芽鞘向光性与云母/琼脂块","bassay",{m:"col"},"预测任意切割遮光弯曲方向","产生/感光均在尖端；弯曲在伸长区；云母阻断琼脂透","胚芽鞘,锡箔帽,云母片,琼脂块,单侧光","①自由组合切尖端/锡箔/云母位置与光向②看预测","尖端发生横向运输非光分解；套下部仍弯曲","自转直立；暗盒随灯转仍朝窗弯"],
+["B22","b",0,"选必二·种群","血球计数板测酵母菌种群变化","micro",{sp:"hemo",sol:"w",mag:400},"先盖后滴与压线计数原则","25×16取5中格:n×5×10⁴×稀释；计上不计下计左不计右","血球计数板(0.1mm深),摇匀培养液","①摇匀②先盖片再边缘滴液渗入③静置沉降④点击计数演练","先滴后盖厚度>0.1mm偏大；禁硬刷清洗","自身对照但需重复取均值"],
+["B23","b",0,"选必二·群落","土壤小动物类群丰富度研究","bgen",{m:"eco"},"取样器取样法与诱虫器趋性","强活动且微小不用样方/重捕；避光避高温趋湿","取样器,诱虫器,吸虫器,70%酒精","①采样置诱虫器照灯②70%酒精杀存③记名/目测统计物种数","70%酒精是杀死防腐非消毒；丰富度是物种数","土样与盆壁须留空隙通气"],
+["B24","b",1,"选必二·种群","标记重捕与样方法误差分析","bgen",{m:"mr"},"公式N=Mn/m与分母m偏差模拟","标脱/显眼被捕/避捕→m小→N偏大；喜捕→N偏小","样方框,动态误差模拟器","①设真实N,M,n②调脱落率/避喜捕偏置看相对误差","样方法未随机专挑密处偏大；压线计上左夹角","生态缸须密封弱散射光全营养级"],
+["B25","b",0,"选必三·发酵","微生物纯培养(划线与稀释涂布)","bbio",{m:"cfu"},"倒置平板/灼烧次数/30-300计数","5区划线烧6次；CFU/mL=(均值/V)×稀释倍数","培养基,接种环,稀释管,涂布器","①50℃倒平板倒置②每次从上区末端划线③挑30-300平板算CFU","两细胞相连成1菌落故比真实偏小；忘冷却烫死菌","尿素分解菌配酚红变红鉴别"],
+["B26","b",0,"选必三·基因工程","DNA粗提取、PCR定量及凝胶电泳","bbio",{m:"pcr"},"二苯胺蓝/PCR公式/电泳方向","总2ⁿ；等长2ⁿ-2n；引物2(2ⁿ-1)；负孔→正极小快","95%预冷酒精,二苯胺,PCR仪,电泳槽,限制酶","①调PCR循环数②勾选EcoRI/BamHI/HindIII单双酶切看条带","孔错放正极DNA跑丢；第3轮首现等长目的带","双酶切防自身环化与反向连接"]
+];
+const EXPS = RAW_EXP.map(r=>({id:r[0],sub:r[1],type:r[2]?"衍生改装":"课标必做",mod:r[3],title:r[4],eng:r[5],pre:r[6]||{},purpose:r[7],principle:r[8],app:r[9].split(","),steps:r[10].split(/[①②③④⑤]/).filter(Boolean),err:r[11].split("；"),ext:r[12]}));
+
+/* ===== Chemistry Reagents & Reaction DB ===== */
+const CR = [
+["HCl","稀盐酸","#F4F8FA"],["HCl_c","浓盐酸","#EEF4F6"],["H2SO4","稀硫酸","#F4F8FA"],["H2SO4_c","浓硫酸","#EAEFF2"],
+["HNO3","稀硝酸","#F5F9FA"],["HNO3_c","浓硝酸","#FBF2C8"],["CH3COOH","醋酸","#F8FAFB"],["NaOH","氢氧化钠","#F4F8FA"],
+["CaOH2","澄清石灰水","#F4F9F9"],["BaOH2","氢氧化钡","#F4F9F9"],["NH3H2O","氨水","#F4F9FB"],["NaCl","NaCl","#F7FAFC"],
+["Na2CO3","Na₂CO₃","#F7FAFC"],["NaHCO3","NaHCO₃","#F7FAFC"],["Na2SO4","Na₂SO₄","#F7FAFC"],["Na2SO3","Na₂SO₃","#F7FAFC"],
+["Na2S2O3","Na₂S₂O₃","#F7FAFC"],["Na2S","Na₂S","#F5FAF0"],["NaClO","NaClO","#EFF8F3"],["NaAlO2","Na[Al(OH)₄]","#F7FAFC"],
+["Na2SiO3","Na₂SiO₃","#F2F5F7"],["KCl","KCl","#F7FAFC"],["KMnO4","酸性KMnO₄","#9B2680"],["K2Cr2O7","重铬酸钾","#E67E22"],
+["KSCN","KSCN","#F7FAFC"],["K3FeCN6","K₃[Fe(CN)₆]","#F4DE68"],["NaBr","NaBr","#F7FAFC"],["KI","KI","#F7FAFC"],
+["AgNO3","AgNO₃","#F7FAFC"],["BaCl2","BaCl₂","#F7FAFC"],["CaCl2","CaCl₂","#F7FAFC"],["CaCO3","CaCO₃(s)","#FFFFFF"],
+["CuSO4","CuSO₄","#2D9CDB"],["CuSO4_a","无水CuSO₄","#F4F6F8"],["FeSO4","FeSO₄","#B5E3BA"],["FeCl2","FeCl₂","#B5E3BA"],
+["FeCl3","FeCl₃","#C8872B"],["FeCl3_s","饱和FeCl₃","#A86614"],["MgCl2","MgCl₂","#F7FAFC"],["AlCl3","AlCl₃","#F7FAFC"],
+["Al2SO43","Al₂(SO₄)₃","#F7FAFC"],["NH4Cl","NH₄Cl","#F7FAFC"],["Na","Na(s)","#CFD8DC"],["Mg","Mg条","#CFD6DA"],
+["Al","Al片","#DCE2E6"],["Zn","Zn粒","#AEB8BE"],["Fe","Fe粉","#6E7478"],["Cu","Cu片","#C87544"],
+["MnO2","MnO₂","#2D3033"],["Na2O2","Na₂O₂","#F2DC78"],["H2O2","H₂O₂","#F7FAFC"],["H2O","蒸馏水","#EEF7FC"],
+["H2Ob","沸水","#E2F2FA"],["Cl2","Cl₂/氯水","#D7E8A5"],["Br2","溴水","#D98A36"],["I2","碘水","#B57731"],
+["CO2","CO₂(g)","#EEF6F9"],["SO2","SO₂(g)","#EEF4EE"],["NH3","NH₃(g)","#F0F8FA"],["NO","NO(g)","#F7FAFC"],
+["O2","O₂/空气","#F7FAFC"],["H2S","H₂S","#F3F7EC"],["EtOH","乙醇","#F9FAFB"],["CH3CHO","乙醛","#F8F9FA"],
+["Glu","葡萄糖","#F9FAFB"],["Suc","蔗糖","#F9FAFB"],["Starch","淀粉","#F2F4F7"],["Phenol","苯酚","#FBF5F7"],
+["EtBr","溴乙烷","#F5F7F2"],["CCl4","CCl₄(ρ1.59)","#F1F4F5"],["Benz","苯(ρ0.88)","#F9FAFB"],["PP","酚酞","#F8F9FA"],
+["MO","甲基橙","#F5A623"],["Lit","紫色石蕊","#7D3C98"],["Fuc","品红","#E84393"],["Tol","银氨溶液","#F7FAFC"],["CuOH2","新制Cu(OH)₂","#2F80ED"]
+].map(x=>({id:x[0],name:x[1],color:x[2]}));
+
+const RXN = [
+{k:["Na","H2O"],t:"钠与水剧烈反应",eq:"2Na+2H₂O=2NaOH+H₂↑",lc:"#F7FAFC",g:"H₂(可燃)",o:"浮熔游响：熔成闪亮小球游动嘶嘶产气(加酚酞变红)"},
+{k:["Na2O2","H2O"],t:"过氧化钠与水",eq:"2Na₂O₂+2H₂O=4NaOH+O₂↑",lc:"#F7FAFC",g:"O₂(助燃)",o:"大量气泡放热；含酚酞则【先红后褪】(H₂O₂漂白)"},
+{k:["FeCl3_s","H2Ob"],t:"制备Fe(OH)₃胶体",eq:"FeCl₃+3H₂O=(△)=Fe(OH)₃(胶体)+3HCl",lc:"#8B261D",o:"透明红褐色胶体，激光照射显明亮丁达尔光路(禁搅拌!)"},
+{k:["FeCl3","KSCN"],t:"Fe³⁺络合显色",eq:"Fe³⁺+3SCN⁻⇌Fe(SCN)₃",lc:"#991B1B",o:"瞬间显特征【血红色】"},
+{k:["FeSO4","K3FeCN6"],t:"检Fe²⁺(铁氰化钾)",eq:"K⁺+Fe²⁺+[Fe(CN)₆]³⁻=KFe[Fe(CN)₆]↓",lc:"#2563EB",p:"#1E3A8A",pl:"蓝色沉淀",o:"特征深蓝沉淀，不受Cl⁻干扰"},
+{k:["FeCl2","K3FeCN6"],t:"检Fe²⁺(无Cl⁻干扰)",eq:"K⁺+Fe²⁺+[Fe(CN)₆]³⁻=KFe[Fe(CN)₆]↓",lc:"#2563EB",p:"#1E3A8A",pl:"蓝色沉淀",o:"立即产生深蓝沉淀"},
+{k:["FeSO4","NaOH"],t:"Fe(OH)₂氧化变色",eq:"Fe²⁺+2OH⁻=Fe(OH)₂↓;4Fe(OH)₂+O₂+2H₂O=4Fe(OH)₃",lc:"#F7FAFC",p:"#6B7F6E",pl:"白→灰绿→红褐",o:"白色沉淀遇空气迅速变灰绿再变红褐"},
+{k:["FeCl3","NaOH"],t:"生成Fe(OH)₃",eq:"Fe³⁺+3OH⁻=Fe(OH)₃↓",lc:"#F7FAFC",p:"#8B3A1D",pl:"红褐沉淀",o:"生成不溶于过量碱的红褐色沉淀"},
+{k:["FeCl3","Fe"],t:"Fe³⁺还原为Fe²⁺",eq:"2Fe³⁺+Fe=3Fe²⁺",lc:"#A5DCAB",o:"棕黄转为浅绿色"},
+{k:["FeCl3","Cu"],t:"Cu刻蚀反应",eq:"2Fe³⁺+Cu=2Fe²⁺+Cu²⁺",lc:"#3B9E8F",o:"棕黄变蓝绿色"},
+{k:["FeCl3","Phenol"],t:"苯酚显色",eq:"6C₆H₅OH+FeCl₃⇌紫络合物",lc:"#6D28D9",o:"显特征【紫色】"},
+{k:["FeSO4","KMnO4"],t:"KMnO₄氧化Fe²⁺",eq:"5Fe²⁺+MnO₄⁻+8H⁺=5Fe³⁺+Mn²⁺+4H₂O",lc:"#E6B85C",o:"紫红色褪去显淡棕黄"},
+{k:["CuSO4","NH3H2O"],t:"四氨合铜配合物",eq:"Cu²⁺+4NH₃=[Cu(NH₃)₄]²⁺",lc:"#1D4ED8",o:"先浅蓝沉淀后过量溶为【深蓝透明液】"},
+{k:["CuSO4_a","H2O"],t:"无水CuSO₄检水",eq:"CuSO₄+5H₂O=CuSO₄·5H₂O",lc:"#2D9CDB",o:"白粉瞬间变蓝"},
+{k:["AlCl3","NaOH"],t:"Al(OH)₃两性互滴",eq:"Al³⁺+3OH⁻=Al(OH)₃↓;Al(OH)₃+OH⁻=[Al(OH)₄]⁻",lc:"#F7FAFC",p:"#FFF",pl:"先白沉后溶",o:"AlCl₃滴NaOH先沉后溶；反滴先无后沉"},
+{k:["AlCl3","NH3H2O"],t:"弱碱制Al(OH)₃",eq:"Al³⁺+3NH₃·H₂O=Al(OH)₃↓+3NH₄⁺",lc:"#F7FAFC",p:"#FFF",pl:"不溶白胶沉",o:"氨水过量不溶解"},
+{k:["NaAlO2","HCl"],t:"偏铝酸钠互滴",eq:"[Al(OH)₄]⁻+H⁺=Al(OH)₃↓+H₂O;+3H⁺→Al³⁺",lc:"#F7FAFC",p:"#FFF",pl:"先沉后溶",o:"与AlCl₃+NaOH相反"},
+{k:["Al2SO43","NaHCO3"],t:"泡沫双水解",eq:"Al³⁺+3HCO₃⁻=Al(OH)₃↓+3CO₂↑",lc:"#F7FAFC",p:"#FFF",pl:"白沉",g:"大量CO₂泡沫",o:"剧烈喷出泡沫沉淀"},
+{k:["AgNO3","NaCl"],t:"AgCl沉淀",eq:"Ag⁺+Cl⁻=AgCl↓",lc:"#F7FAFC",p:"#FFF",pl:"白(不溶HNO₃)",o:"白色凝乳沉淀"},
+{k:["AgNO3","NaBr"],t:"AgBr沉淀",eq:"Ag⁺+Br⁻=AgBr↓",lc:"#F7FAFC",p:"#F4E7A2",pl:"淡黄沉淀",o:"淡黄色沉淀"},
+{k:["AgNO3","KI"],t:"AgI沉淀",eq:"Ag⁺+I⁻=AgI↓",lc:"#F7FAFC",p:"#E8C846",pl:"黄色沉淀",o:"黄色沉淀不溶氨水"},
+{k:["AgNO3","Na2S"],t:"Ag₂S黑沉淀",eq:"2Ag⁺+S²⁻=Ag₂S↓",lc:"#F5F5F5",p:"#18181B",pl:"黑(Ksp极小)",o:"转化为最难溶黑色沉淀"},
+{k:["BaCl2","Na2SO4"],t:"BaSO₄检SO₄²⁻",eq:"Ba²⁺+SO₄²⁻=BaSO₄↓",lc:"#F7FAFC",p:"#FFF",pl:"白(不溶酸)",o:"先盐酸无现象再加BaCl₂"},
+{k:["BaCl2","H2SO4"],t:"BaSO₄沉淀",eq:"Ba²⁺+SO₄²⁻=BaSO₄↓",lc:"#F7FAFC",p:"#FFF",pl:"白色不溶酸",o:"生成细腻白沉淀"},
+{k:["BaCl2","Na2CO3"],t:"BaCO₃沉淀",eq:"Ba²⁺+CO₃²⁻=BaCO₃↓",lc:"#F7FAFC",p:"#FFF",pl:"白(溶酸产气)",o:"可溶于盐酸冒CO₂"},
+{k:["CaOH2","CO2"],t:"石灰水检CO₂",eq:"Ca(OH)₂+CO₂=CaCO₃↓+H₂O",lc:"#F7FAFC",p:"#FFF",pl:"先浑浊过量清",o:"先白浑浊过量变澄清"},
+{k:["Na2CO3","HCl"],t:"碳酸钠互滴",eq:"CO₃²⁻→HCO₃⁻→CO₂↑+H₂O",lc:"#F7FAFC",g:"CO₂(分步)",o:"Na₂CO₃滴酸先无泡后冒泡；反滴立即冒泡"},
+{k:["NaHCO3","HCl"],t:"小苏打产CO₂",eq:"HCO₃⁻+H⁺=CO₂↑+H₂O",lc:"#F7FAFC",g:"剧烈CO₂",o:"瞬间剧烈冒泡"},
+{k:["Na2SiO3","CO2"],t:"强酸制弱酸(C>Si)",eq:"SiO₃²⁻+CO₂+H₂O=H₂SiO₃↓+CO₃²⁻",lc:"#F0F4F8",p:"#F5F7F9",pl:"白胶状H₂SiO₃",o:"证酸性H₂CO₃>H₂SiO₃"},
+{k:["Na2S2O3","H2SO4"],t:"浑浊速率法",eq:"S₂O₃²⁻+2H⁺=S↓+SO₂↑+H₂O",lc:"#F2EFA8",p:"#EFE682",pl:"乳白硫浑浊",g:"SO₂",o:"温度/浓度越高越快浑浊"},
+{k:["MnO2","HCl_c"],t:"实验室制Cl₂",eq:"MnO₂+4HCl(浓)=(△)=MnCl₂+Cl₂↑+2H₂O",hr:1,lc:"#EAF2D4",g:"Cl₂(黄绿剧毒)",o:"加热产黄绿氯气"},
+{k:["KMnO4","HCl_c"],t:"常温制Cl₂",eq:"2MnO₄⁻+16H⁺+10Cl⁻=2Mn²⁺+5Cl₂↑+8H₂O",lc:"#E0EDD0",g:"Cl₂(黄绿)",o:"常温立刻剧烈放Cl₂"},
+{k:["NaClO","HCl_c"],t:"84+洁厕灵毒气!",eq:"ClO⁻+Cl⁻+2H⁺=Cl₂↑+H₂O",lc:"#E6F0CA",g:"Cl₂剧毒!",o:"生活严禁混用!"},
+{k:["Cl2","KI"],t:"Cl₂置换I₂",eq:"Cl₂+2I⁻=2Cl⁻+I₂",lc:"#B06E1B",o:"变棕黄(遇淀粉深蓝)"},
+{k:["Cl2","NaBr"],t:"Cl₂置换Br₂",eq:"Cl₂+2Br⁻=2Cl⁻+Br₂",lc:"#D98A36",o:"变橙黄色"},
+{k:["Cl2","Lit"],t:"氯水漂白石蕊",eq:"Cl₂+H₂O⇌HCl+HClO",lc:"#F4F6F4",o:"【先红后褪色】(不可逆)"},
+{k:["SO2","Lit"],t:"SO₂通石蕊",eq:"SO₂+H₂O⇌H₂SO₃",lc:"#DC2626",o:"【只变红不褪色!】"},
+{k:["SO2","Fuc"],t:"SO₂漂白品红",eq:"SO₂+品红⇌无色物",lc:"#FFFFFF",rev:"#E84393",o:"褪色！加热可【恢复红色】"},
+{k:["SO2","KMnO4"],t:"SO₂还原KMnO₄",eq:"5SO₂+2MnO₄⁻+2H₂O=5SO₄²⁻+2Mn²⁺+4H⁺",lc:"#F7FAFC",o:"紫红褪色(显还原性)"},
+{k:["SO2","H2S"],t:"SO₂与H₂S归中",eq:"SO₂+2H₂S=3S↓+2H₂O",lc:"#F8F5CB",p:"#E8D246",pl:"淡黄S沉淀",o:"显SO₂氧化性"},
+{k:["NH4Cl","NaOH"],t:"检NH₄⁺(产NH₃)",eq:"NH₄⁺+OH⁻=(△)=NH₃↑+H₂O",hr:1,lc:"#F7FAFC",g:"NH₃(红石蕊变蓝)",o:"加热放出刺激性氨气"},
+{k:["NH3","H2O"],t:"氨气喷泉",eq:"NH₃+H₂O⇌NH₃·H₂O",lc:"#F7FAFC",o:"极易溶成负压(加酚酞红)"},
+{k:["Cu","HNO3"],t:"Cu+稀HNO₃",eq:"3Cu+8H⁺+2NO₃⁻=3Cu²⁺+2NO↑+4H₂O",lc:"#38A3E0",g:"NO(遇空红棕)",o:"蓝液无色气"},
+{k:["Cu","HNO3_c"],t:"Cu+浓HNO₃",eq:"Cu+4H⁺+2NO₃⁻=Cu²⁺+2NO₂↑+2H₂O",lc:"#2A8C6D",g:"NO₂(红棕)",o:"剧烈红棕气绿液"},
+{k:["NO","O2"],t:"NO遇氧变红棕",eq:"2NO+O₂=2NO₂",lc:"#C45A28",g:"NO₂(红棕)",o:"瞬间红棕色"},
+{k:["Cu","H2SO4_c"],t:"Cu+浓H₂SO₄",eq:"Cu+2H₂SO₄(浓)=(△)=CuSO₄+SO₂↑+2H₂O",hr:1,lc:"#85C1E9",g:"SO₂",o:"需加热！"},
+{k:["H2O2","MnO2"],t:"MnO₂催化分解",eq:"2H₂O₂=(MnO₂)=2H₂O+O₂↑",lc:"#F7FAFC",p:"#2D3033",pl:"MnO₂",g:"剧烈O₂",o:"大量氧气泡"},
+{k:["Glu","Tol"],t:"葡萄糖银镜",eq:"-CHO+2[Ag(NH₃)₂]OH=(水浴△)=2Ag↓",hr:1,lc:"#CBD5E1",p:"#E2E8F0",pl:"光亮银镜Ag",o:"需水浴不可震荡"},
+{k:["CH3CHO","Tol"],t:"乙醛银镜",eq:"CH₃CHO+2[Ag(NH₃)₂]OH=(△)=2Ag↓",hr:1,lc:"#CBD5E1",p:"#E2E8F0",pl:"光亮银镜",o:"管壁光亮银镜"},
+{k:["Glu","CuOH2"],t:"还原糖斐林检",eq:"-CHO+2Cu(OH)₂+NaOH=(△)=Cu₂O↓",hr:1,lc:"#F4EAE1",p:"#C0392B",pl:"砖红Cu₂O",o:"须碱性加热煮沸"},
+{k:["Suc","CuOH2"],t:"蔗糖阴性对照",eq:"无反应(非还原糖)",lc:"#2F80ED",o:"无砖红色沉淀"},
+{k:["Starch","I2"],t:"淀粉遇碘变蓝",eq:"包合物显色",lc:"#1E3A8A",o:"瞬变深蓝色"},
+{k:["I2","CCl4"],t:"CCl₄萃取碘",eq:"物理萃取分层",lt:"#FAF5E4",lb:"#9D174D",o:"下层CCl₄紫红，上层水无色"},
+{k:["I2","Benz"],t:"苯萃取碘",eq:"物理萃取分层",lt:"#9D174D",lb:"#FAF5E4",o:"上层苯紫红，下层水无色"},
+{k:["I2","EtOH"],t:"萃取失败!",eq:"乙醇与水互溶",lc:"#A36019",o:"完全不分层，不能作萃取剂"},
+{k:["EtBr","AgNO3"],t:"直接检Br⁻失败",eq:"非电解质无游离Br⁻",lc:"#F5F7F2",o:"无沉淀！须先碱水解再HNO₃酸化"},
+{k:["K2Cr2O7","EtOH"],t:"重铬酸钾测酒精",eq:"Cr₂O₇²⁻(橙)+EtOH+H⁺→Cr³⁺(灰绿)",lc:"#5A7D6B",o:"橙色转灰绿色"},
+{k:["Na2CO3","PP"],t:"Na₂CO₃水解",eq:"CO₃²⁻+H₂O⇌HCO₃⁻+OH⁻",lc:"#EC4899",o:"变粉红，加热加深"},
+{k:["Phenol","Br2"],t:"苯酚溴代",eq:"C₆H₅OH+3Br₂=三溴苯酚↓+3HBr",lc:"#FBF5F7",p:"#FFF",pl:"白沉淀",o:"立即产生白沉淀"},
+{k:["K2Cr2O7","NaOH"],t:"Cr₂O₇²⁻/CrO₄²⁻平衡",eq:"Cr₂O₇²⁻(橙)+2OH⁻⇌2CrO₄²⁻(黄)+H₂O",lc:"#FACC15",o:"橙变亮黄"},
+{k:["H2SO4","BaOH2"],t:"导电骤降经典",eq:"2H⁺+SO₄²⁻+Ba²⁺+2OH⁻=BaSO₄↓+2H₂O",lc:"#F7FAFC",p:"#FFF",pl:"BaSO₄白",o:"电导率先降近0后升"},
+{k:["EtOH","Na"],t:"乙醇与钠",eq:"2C₂H₅OH+2Na=2C₂H₅ONa+H₂↑",lc:"#F7FAFC",g:"缓慢H₂",o:"钠沉底(ρ醇<ρ钠)缓冒气"},
+{k:["Mg","HCl"],t:"镁与稀盐酸",eq:"Mg+2HCl=MgCl₂+H₂↑",lc:"#F7FAFC",g:"剧烈H₂",o:"极剧烈放热产气"},
+{k:["Al","NaOH"],t:"铝与强碱",eq:"2Al+2OH⁻+6H₂O=2[Al(OH)₄]⁻+3H₂↑",lc:"#F7FAFC",g:"H₂",o:"区分Al与Mg/Fe特征"},
+{k:["Fe","CuSO4"],t:"湿法炼铜",eq:"Fe+Cu²⁺=Fe²⁺+Cu",lc:"#A5DCAB",p:"#C87544",pl:"红铜",o:"蓝液转浅绿析红铜"},
+{k:["HCl","NaOH"],t:"强酸强碱中和",eq:"H⁺+OH⁻=H₂O ΔH=-57.3kJ/mol",lc:"#F7FAFC",o:"放热升温"},
+{k:["NaOH","PP"],t:"碱使酚酞红",eq:"变色范围8.2~10.0",lc:"#DB2777",o:"鲜红色"}
+];
+
+/* ===== Core State & Helpers ===== */
+const KEY="scilab_cn_s1";
+let S={v:"cat",id:null,dt:"p",fsub:"all",ft:"all",q:"",th:"light",done:{},fav:{},note:{},sd:{},pT:"circ",cT:"bch",bT:"mic"};
+let CLN=[];const regC=f=>CLN.push(f);const clrC=()=>{while(CLN.length){try{CLN.pop()()}catch(e){}}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,o,{v:"cat",id:null})}catch(e){}
+document.documentElement.setAttribute("data-theme",S.th);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({th:S.th,done:S.done,fav:S.fav,note:S.note,sd:S.sd}))}catch(e){}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const linReg=pts=>{if(pts.length<2)return null;let sx=0,sy=0,xx=0,xy=0;pts.forEach(p=>{sx+=p.x;sy+=p.y;xx+=p.x*p.x;xy+=p.x*p.y});const d=pts.length*xx-sx*sx;if(Math.abs(d)<1e-12)return null;const k=(pts.length*xy-sx*sy)/d;return{k,b:(sy-k*sx)/pts.length}};
+function plot(o){
+  const W=o.w||520,H=o.h||200,L=46,R=14,T=16,B=32,pw=W-L-R,ph=H-T-B;
+  let xs=[],ys=[];o.s.forEach(s=>s.d.forEach(p=>{if(isFinite(p.x)&&isFinite(p.y)){xs.push(p.x);ys.push(p.y)}}));
+  if(!xs.length){xs=[0,1];ys=[0,1]}
+  let x0=o.x0!=null?o.x0:Math.min(...xs),x1=o.x1!=null?o.x1:Math.max(...xs),y0=o.y0!=null?o.y0:Math.min(...ys),y1=o.y1!=null?o.y1:Math.max(...ys);
+  if(x0===x1){x0-=.5;x1+=.5}if(y0===y1){y0-=.5;y1+=.5}
+  const X=x=>L+(x-x0)/(x1-x0)*pw,Y=y=>T+ph-(y-y0)/(y1-y0)*ph,F=v=>Math.abs(v)>=100||v===0?v.toFixed(0):(Math.abs(v)<0.1?v.toFixed(3):v.toFixed(2));
+  let g=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const gy=T+ph*i/4,gx=L+pw*i/4;g+=`<line x1="${L}" y1="${gy}" x2="${W-R}" y2="${gy}" stroke="var(--bd)" stroke-dasharray="${i===4?"":"3,3"}"/><text x="${L-5}" y="${gy+3}" text-anchor="end" font-size="9" fill="var(--tx3)" font-family="var(--mono)">${F(y1-(y1-y0)*i/4)}</text><line x1="${gx}" y1="${T}" x2="${gx}" y2="${T+ph}" stroke="var(--bd)" stroke-dasharray="${i===0?"":"3,3"}"/><text x="${gx}" y="${T+ph+13}" text-anchor="middle" font-size="9" fill="var(--tx3)" font-family="var(--mono)">${F(x0+(x1-x0)*i/4)}</text>`}
+  if(o.xl)g+=`<text x="${L+pw/2}" y="${H-3}" text-anchor="middle" font-size="10.5" fill="var(--tx2)">${esc(o.xl)}</text>`;
+  if(o.yl)g+=`<text x="11" y="${T+ph/2}" text-anchor="middle" font-size="10.5" fill="var(--tx2)" transform="rotate(-90 11 ${T+ph/2})">${esc(o.yl)}</text>`;
+  o.s.forEach(s=>{const d=s.d.filter(p=>isFinite(p.x)&&isFinite(p.y));if(!d.length)return;const c=s.c||"var(--phy)";
+    if(s.l!==false&&d.length>1)g+=`<path d="${d.map((p,i)=>`${i?"L":"M"}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    if(s.f&&d.length>1)g+=`<path d="M${X(d[0].x)} ${Y(Math.max(y0,0))} ${d.map(p=>`L${X(p.x)} ${Y(p.y)}`).join(" ")} L${X(d[d.length-1].x)} ${Y(Math.max(y0,0))} Z" fill="${c}" opacity=".15"/>`;
+    if(s.pts)d.forEach(p=>g+=`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${s.r||3.2}" fill="${c}"/>`);
+    if(s.fit){const r=linReg(d);if(r)g+=`<line x1="${X(x0)}" y1="${Y(r.k*x0+r.b)}" x2="${X(x1)}" y2="${Y(r.k*x1+r.b)}" stroke="${c}" stroke-dasharray="5,3" stroke-width="1.6"/>`}});
+  return g+"</svg>";
+}
+const nav=(v,id)=>{clrC();S.v=v;if(id!==undefined)S.id=id;S.dt="p";render();window.scrollTo(0,0)};
+const toast=m=>{const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1C2421;color:#fff;padding:8px 14px;border-radius:99px;font-size:12.5px;z-index:99";document.body.appendChild(d);setTimeout(()=>d.remove(),2e3)};
+
+/* ===== Real MNA Linear Solver ===== */
+function solveMNA(nN,edges){
+  const n=nN-1;if(n<=0)return{V:[0],I:{}};
+  const A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);
+  for(let i=0;i<n;i++)A[i][i]+=1e-10;
+  edges.forEach(e=>{const G=1/Math.max(e.R,1e-5);if(e.a>0)A[e.a-1][e.a-1]+=G;if(e.b>0)A[e.b-1][e.b-1]+=G;if(e.a>0&&e.b>0){A[e.a-1][e.b-1]-=G;A[e.b-1][e.a-1]-=G}if(e.Is){if(e.a>0)b[e.a-1]-=e.Is;if(e.b>0)b[e.b-1]+=e.Is}});
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];if(Math.abs(A[c][c])<1e-14)continue;for(let r=c+1;r<n;r++){const f=A[r][c]/A[c][c];for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=Math.abs(A[i][i])>1e-14?s/A[i][i]:0}
+  const V=[0,...x],I={};edges.forEach((e,i)=>I[e.id||i]=(V[e.a]-V[e.b])/Math.max(e.R,1e-5)+(e.Is||0));return{V,I};
+}
+
+/* ===== Simulation Engines ===== */
+const ENG={};
+ENG.ticker=(el,p)=>{
+  let s={M:p.M||.4,m:p.m||.08,mu:p.mu!=null?p.mu:.04,th:p.th||0,f:50};
+  const draw=()=>{
+    const g=9.8,rad=s.th*Math.PI/180,T=5/s.f;
+    const F=s.m*g+s.M*g*(Math.sin(rad)-s.mu*Math.cos(rad)),a=Math.max(0,F/(s.M+s.m)),ten=Math.max(0,s.M*a+s.M*g*s.mu*Math.cos(rad)-s.M*g*Math.sin(rad));
+    const vs=[1,2,3,4,5].map(i=>({x:i*T,y:a*i*T}));
+    const ptsMg=[],ptsT=[];for(let mm=.01;mm<=.4;mm+=.04){const ai=mm*g/(s.M+mm);ptsMg.push({x:mm*g,y:ai});ptsT.push({x:s.M*ai,y:ai})}
+    el.innerHTML=`<div class="ctrs">
+      <div class="cb"><label>小车 M <strong>${s.M.toFixed(2)}kg</strong></label><input type="range" id="tkM" min=".1" max="1" step=".05" value="${s.M}"></div>
+      <div class="cb"><label>钩码 m <strong>${s.m.toFixed(2)}kg</strong></label><input type="range" id="tkm" min="0" max=".5" step=".01" value="${s.m}"></div>
+      <div class="cb"><label>摩擦 μ <strong>${s.mu.toFixed(3)}</strong></label><input type="range" id="tkmu" min="0" max=".25" step=".005" value="${s.mu}"></div>
+      <div class="cb"><label>倾角 θ <strong>${s.th.toFixed(1)}°</strong></label><input type="range" id="tkth" min="0" max="30" step=".5" value="${s.th}"></div>
+      <div class="cb"><label>频率 f <strong>${s.f}Hz</strong></label><input type="range" id="tkf" min="45" max="55" step="1" value="${s.f}"></div>
+    </div>
+    <div class="row"><button class="btn sm" id="tkb">一键平衡阻力</button></div>
+    <div class="rds"><div class="rd"><div class="l">加速度 a</div><div class="v">${a.toFixed(3)} m/s²</div></div><div class="rd"><div class="l">绳拉力 T / mg</div><div class="v">${ten.toFixed(2)}/${(s.m*g).toFixed(2)}N</div></div><div class="rd"><div class="l">误按50Hz偏差</div><div class="v">${((50/s.f)**2*100-100).toFixed(1)}%</div></div></div>
+    <div class="stg">${plot({h:170,xl:"t (s)",yl:"v (m/s)",y0:0,s:[{d:vs,pts:1,fit:1,c:"var(--phy)"}]})}</div>
+    <div class="stg">${plot({h:160,xl:"拉力 F (N)",yl:"a (m/s²)",x0:0,y0:0,s:[{d:ptsMg,pts:1,c:"var(--wn)"},{d:ptsT,c:"var(--ok)"}]})}</div>
+    <div class="co">绿线=力传感器真实拉力(严格直线)；黄线=mg近似(大m下弯！)</div>`;
+    [["#tkM","M"],["#tkm","m"],["#tkmu","mu"],["#tkth","th"],["#tkf","f"]].forEach(([q,k])=>el.querySelector(q).oninput=e=>{s[k]=+e.target.value;draw()});
+    el.querySelector("#tkb").onclick=()=>{s.th=+(Math.atan(s.mu)*180/Math.PI).toFixed(1);draw()};
+  };draw();
+};
+
+ENG.hooke=(el,p)=>{
+  let m=p.m||"hooke",k=25,mg=4,sg=.4,F1=3.2,F2=2.6,ang=75;
+  const draw=()=>{
+    if(m==="hooke"){
+      const pts=[0,1,2,3,4,5,6].map(i=>({x:15+(i*1.5+sg*.5)/k*100,y:i*1.5}));
+      el.innerHTML=`<div class="row"><button class="btn sm phy">胡克F-l</button><button class="btn sm" id="hm2">平行四边形</button></div>
+      <div class="ctrs"><div class="cb"><label>劲度k <strong>${k} N/m</strong></label><input type="range" id="hk" min="10" max="60" value="${k}"></div>
+      <div class="cb"><label>重力F <strong>${mg} N</strong></label><input type="range" id="hm" min="0" max="12" step=".5" value="${mg}"></div>
+      <div class="cb"><label>自重 <strong>${sg.toFixed(1)} N</strong></label><input type="range" id="hs" min="0" max="1.2" step=".1" value="${sg}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">总长 l</div><div class="v">${(15+(mg+sg*.5)/k*100).toFixed(2)} cm</div></div><div class="rd"><div class="l">斜率 k</div><div class="v">${(k/100).toFixed(2)} N/cm</div></div></div>
+      <div class="stg">${plot({xl:"总长 l (cm)",yl:"弹力 F (N)",y0:0,s:[{d:pts,pts:1,fit:1,c:"var(--phy)"}]})}</div>`;
+      el.querySelector("#hm2").onclick=()=>{m="para";draw()};
+      el.querySelector("#hk").oninput=e=>{k=+e.target.value;draw()};el.querySelector("#hm").oninput=e=>{mg=+e.target.value;draw()};el.querySelector("#hs").oninput=e=>{sg=+e.target.value;draw()};
+    }else{
+      const th=ang*Math.PI/180,R=Math.sqrt(F1*F1+F2*F2+2*F1*F2*Math.cos(th));
+      const ox=90,oy=175,sc=32,x1=ox+F1*sc*Math.cos(-th*.48),y1=oy+F1*sc*Math.sin(-th*.48),x2=ox+F2*sc*Math.cos(th*.52),y2=oy+F2*sc*Math.sin(th*.52),xr=x1+x2-ox,yr=y1+y2-oy;
+      el.innerHTML=`<div class="row"><button class="btn sm" id="hm1">胡克F-l</button><button class="btn sm phy">平行四边形</button></div>
+      <div class="ctrs"><div class="cb"><label>F₁ <strong>${F1.toFixed(1)}N</strong></label><input type="range" id="pf1" min="1" max="5" step=".1" value="${F1}"></div>
+      <div class="cb"><label>F₂ <strong>${F2.toFixed(1)}N</strong></label><input type="range" id="pf2" min="1" max="5" step=".1" value="${F2}"></div>
+      <div class="cb"><label>夹角 <strong>${ang}°</strong></label><input type="range" id="pa" min="20" max="150" value="${ang}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">理论合力 F</div><div class="v">${R.toFixed(2)} N</div></div><div class="rd"><div class="l">夹角评估</div><div class="v">${ang>=60&&ang<=120?"理想":"易偏大误差"}</div></div></div>
+      <div class="stg"><svg viewBox="0 0 380 230"><line x1="20" y1="${oy}" x2="${ox}" y2="${oy}" stroke="var(--tx3)" stroke-width="4"/><line x1="${x1}" y1="${y1}" x2="${xr}" y2="${yr}" stroke="var(--tx3)" stroke-dasharray="4,3"/><line x1="${x2}" y1="${y2}" x2="${xr}" y2="${yr}" stroke="var(--tx3)" stroke-dasharray="4,3"/><line x1="${ox}" y1="${oy}" x2="${x1}" y2="${y1}" stroke="var(--phy)" stroke-width="2.4"/><line x1="${ox}" y1="${oy}" x2="${x2}" y2="${y2}" stroke="var(--phy)" stroke-width="2.4"/><line x1="${ox}" y1="${oy}" x2="${xr}" y2="${yr}" stroke="var(--ok)" stroke-width="2.4"/><circle cx="${ox}" cy="${oy}" r="4"/></svg></div>`;
+      el.querySelector("#hm1").onclick=()=>{m="hooke";draw()};
+      el.querySelector("#pf1").oninput=e=>{F1=+e.target.value;draw()};el.querySelector("#pf2").oninput=e=>{F2=+e.target.value;draw()};el.querySelector("#pa").oninput=e=>{ang=+e.target.value;draw()};
+    }
+  };draw();
+};
+
+ENG.motion=(el,p)=>{
+  let m=p.m||"proj",v0=2.5,ang=0,h=1.25,mc=.2,rc=.2,wc=5,m1=.4,m2=.15,e=.9;
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="proj"?"phy":""}" id="mp">平抛/斜抛</button><button class="btn sm ${m==="cent"?"phy":""}" id="mc">向心力</button><button class="btn sm ${m==="coll"?"phy":""}" id="mk">碰撞动量</button></div>`;
+    if(m==="proj"){
+      const g=9.8,th=ang*Math.PI/180,vx=v0*Math.cos(th),vy=-v0*Math.sin(th),tE=(-vy+Math.sqrt(vy*vy+2*g*h))/g;
+      const d=Array.from({length:40},(_,i)=>{const t=tE*i/39;return{x:vx*t,y:h-(vy*t+.5*g*t*t)}});
+      const st=[];for(let t=0;t<=tE;t+=.08)st.push({x:vx*t,y:h-(vy*t+.5*g*t*t)});
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>v₀ <strong>${v0.toFixed(1)}m/s</strong></label><input type="range" id="pv" min=".8" max="6" step=".1" value="${v0}"></div><div class="cb"><label>仰角 <strong>${ang}°</strong></label><input type="range" id="pa" min="0" max="60" value="${ang}"></div><div class="cb"><label>高度 h <strong>${h.toFixed(2)}m</strong></label><input type="range" id="ph" min=".4" max="3" step=".05" value="${h}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">时间 t</div><div class="v">${tE.toFixed(3)}s</div></div><div class="rd"><div class="l">射程 x</div><div class="v">${(vx*tE).toFixed(2)}m</div></div><div class="rd"><div class="l">gT²(T=0.08s)</div><div class="v">${(g*.0064*100).toFixed(2)}cm</div></div></div>
+      <div class="stg">${plot({xl:"x (m)",yl:"y (m)",x0:0,y0:0,s:[{d,c:"var(--phy)"},{d:st,l:false,pts:1,r:4,c:"var(--dg)"}]})}</div>`;
+      el.querySelector("#pv").oninput=ev=>{v0=+ev.target.value;draw()};el.querySelector("#pa").oninput=ev=>{ang=+ev.target.value;draw()};el.querySelector("#ph").oninput=ev=>{h=+ev.target.value;draw()};
+    }else if(m==="cent"){
+      const F=mc*wc*wc*rc,d=[1,2,3,4,5,6,7,8,9,10].map(w=>({x:w,y:mc*w*w*rc}));
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>m <strong>${mc.toFixed(2)}kg</strong></label><input type="range" id="cm" min=".05" max=".8" step=".05" value="${mc}"></div><div class="cb"><label>r <strong>${rc.toFixed(2)}m</strong></label><input type="range" id="cr" min=".05" max=".5" step=".05" value="${rc}"></div><div class="cb"><label>ω <strong>${wc.toFixed(1)}</strong></label><input type="range" id="cw" min="1" max="12" step=".5" value="${wc}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">F=mω²r</div><div class="v">${F.toFixed(2)}N</div></div><div class="rd"><div class="l">v=ωr</div><div class="v">${(wc*rc).toFixed(2)}m/s</div></div></div>
+      <div class="stg">${plot({xl:"ω (rad/s)",yl:"F (N)",y0:0,s:[{d,c:"var(--phy)"},{d:[{x:wc,y:F}],l:false,pts:1,r:5,c:"var(--dg)"}]})}</div>`;
+      el.querySelector("#cm").oninput=ev=>{mc=+ev.target.value;draw()};el.querySelector("#cr").oninput=ev=>{rc=+ev.target.value;draw()};el.querySelector("#cw").oninput=ev=>{wc=+ev.target.value;draw()};
+    }else{
+      const v1=2,v1p=(m1*v1-e*m2*v1)/(m1+m2),v2p=(m1*v1+e*m1*v1)/(m1+m2);
+      const loss=(1-(.5*m1*v1p*v1p+.5*m2*v2p*v2p)/(.5*m1*v1*v1))*100;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>m₁ <strong>${m1.toFixed(2)}kg</strong></label><input type="range" id="k1" min=".05" max=".8" step=".05" value="${m1}"></div><div class="cb"><label>m₂ <strong>${m2.toFixed(2)}kg</strong></label><input type="range" id="k2" min=".05" max=".8" step=".05" value="${m2}"></div><div class="cb"><label>恢复系数 e <strong>${e.toFixed(2)}</strong></label><input type="range" id="ke" min="0" max="1" step=".02" value="${e}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">v₁' / v₂'</div><div class="v">${v1p.toFixed(2)} / ${v2p.toFixed(2)}</div></div><div class="rd"><div class="l">p前=p后</div><div class="v">${(m1*v1).toFixed(3)}</div></div><div class="rd"><div class="l">动能损失</div><div class="v">${loss.toFixed(1)}%</div></div></div>
+      ${m1<m2?'<div class="co w">m₁&lt;m₂ 碰后反弹！斜槽平抛法要求入射球 m₁ &gt; m₂。</div>':'<div class="co o">m₁ ≥ m₂，不发生反弹；e=1完全弹性，e=0完全非弹性粘合。</div>'}`;
+      el.querySelector("#k1").oninput=ev=>{m1=+ev.target.value;draw()};el.querySelector("#k2").oninput=ev=>{m2=+ev.target.value;draw()};el.querySelector("#ke").oninput=ev=>{e=+ev.target.value;draw()};
+    }
+    el.querySelector("#mp").onclick=()=>{m="proj";draw()};el.querySelector("#mc").onclick=()=>{m="cent";draw()};el.querySelector("#mk").onclick=()=>{m="coll";draw()};
+  };draw();
+};
+
+ENG.osc=(el,p)=>{
+  let m=p.m||"pend",L=.85,th=p.th||4,V=20,leak=0,fast=0,rat=.0002,grid=Array.from({length:100},(_,i)=>{const dx=(i%10-4.5)/3.4,dy=(Math.floor(i/10)-4.5)/3.2;return dx*dx+dy*dy<1});
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="pend"?"phy":""}" id="op">单摆测g</button><button class="btn sm ${m==="boyle"?"phy":""}" id="ob">玻意耳定律</button><button class="btn sm ${m==="oil"?"phy":""}" id="oo">油膜法数格</button></div>`;
+    if(m==="pend"){
+      const g=9.8,T0=2*Math.PI*Math.sqrt(L/g),corr=1+.25*Math.pow(Math.sin(th*Math.PI/360),2),Te=T0*corr;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>摆长 L <strong>${L.toFixed(2)}m</strong></label><input type="range" id="pL" min=".25" max="1.5" step=".05" value="${L}"></div><div class="cb"><label>摆角 θ₀ <strong>${th}°</strong></label><input type="range" id="pt" min="2" max="60" value="${th}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">小角周期 T₀</div><div class="v">${T0.toFixed(3)}s</div></div><div class="rd"><div class="l">精确周期 T</div><div class="v">${Te.toFixed(3)}s</div></div><div class="rd"><div class="l">误差</div><div class="v">${((corr-1)*100).toFixed(3)}%</div></div></div>
+      <div class="stg">${plot({xl:"L (m)",yl:"T² (s²)",x0:0,y0:0,s:[{d:[.4,.6,.8,1,1.2].map(l=>({x:l,y:4*Math.PI*Math.PI*l/g})),pts:1,fit:1,c:"var(--phy)"}]})}</div>`;
+      el.querySelector("#pL").oninput=e=>{L=+e.target.value;draw()};el.querySelector("#pt").oninput=e=>{th=+e.target.value;draw()};
+    }else if(m==="boyle"){
+      const f=v=>{let pp=101.3*20/v;if(fast)pp*=Math.pow(20/v,.22);if(leak&&v<20)pp*=(.72+.28*v/20);return pp};
+      const pts=[8,10,12,14,16,18,20,24,28].map(v=>({x:1/v,y:f(v)}));
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>体积 V <strong>${V}mL</strong></label><input type="range" id="bV" min="8" max="28" value="${V}"></div><div class="cb"><label><input type="checkbox" id="bl" ${leak?"checked":""}> 漏气</label><label><input type="checkbox" id="bf" ${fast?"checked":""}> 快速压缩升温</label></div></div>
+      <div class="rds"><div class="rd"><div class="l">压强 p</div><div class="v">${f(V).toFixed(1)}kPa</div></div><div class="rd"><div class="l">p·V</div><div class="v">${(f(V)*V).toFixed(0)}</div></div></div>
+      <div class="stg">${plot({xl:"1/V (mL⁻¹)",yl:"p (kPa)",x0:0,y0:0,s:[{d:pts,pts:1,c:"var(--ok)"}]})}</div>`;
+      el.querySelector("#bV").oninput=e=>{V=+e.target.value;draw()};el.querySelector("#bl").onchange=e=>{leak=e.target.checked;draw()};el.querySelector("#bf").onchange=e=>{fast=e.target.checked;draw()};
+    }else{
+      const cnt=grid.filter(Boolean).length,Vp=(1/80)*rat*1e-6,d=cnt?Vp/(cnt*1e-4):0;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>稀释比 φ <strong>1:${Math.round(1/rat)}</strong></label><input type="range" id="or" min=".0001" max=".001" step=".0001" value="${rat}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">方格数(1cm²)</div><div class="v">${cnt}格</div></div><div class="rd"><div class="l">分子直径 d</div><div class="v">${d.toExponential(2)}m</div></div></div>
+      <div class="stg" style="text-align:center"><svg viewBox="0 0 220 220" style="max-width:250px;margin:0 auto" id="og">${grid.map((a,i)=>`<rect x="${(i%10)*22}" y="${Math.floor(i/10)*22}" width="22" height="22" fill="${a?"rgba(34,91,140,.45)":"var(--sf)"}" stroke="var(--bd)" data-i="${i}" style="cursor:pointer"/>`).join("")}</svg></div>`;
+      el.querySelector("#or").oninput=e=>{rat=+e.target.value;draw()};
+      el.querySelectorAll("#og rect").forEach(r=>r.onclick=()=>{const i=+r.dataset.i;grid[i]=!grid[i];draw()});
+    }
+    el.querySelector("#op").onclick=()=>{m="pend";draw()};el.querySelector("#ob").onclick=()=>{m="boyle";draw()};el.querySelector("#oo").onclick=()=>{m="oil";draw()};
+  };draw();
+};
+
+ENG.optics=(el,p)=>{
+  let m=p.m||"slab",n=1.52,ang=40,lam=632,dMm=.25,Lm=.8,u=28,f=12;
+  const wRgb=w=>{let r=0,g=0,b=0;if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else r=1;return[r*255|0,g*255|0,b*255|0]};
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="slab"?"phy":""}" id="o1">玻璃砖折射</button><button class="btn sm ${m==="tir"?"phy":""}" id="o2">全反射</button><button class="btn sm ${m==="slit"?"phy":""}" id="o3">双缝干涉</button><button class="btn sm ${m==="lens"?"phy":""}" id="o4">薄透镜</button></div>`;
+    if(m==="slab"){
+      const th1=ang*Math.PI/180,th2=Math.asin(Math.sin(th1)/n),ox=220,y0=60,h=70,xo=ox+h*Math.tan(th2);
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>n <strong>${n.toFixed(2)}</strong></label><input type="range" id="on" min="1.2" max="2" step=".02" value="${n}"></div><div class="cb"><label>θ₁ <strong>${ang}°</strong></label><input type="range" id="oa" min="5" max="80" value="${ang}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">折射角 θ₂</div><div class="v">${(th2*180/Math.PI).toFixed(2)}°</div></div><div class="rd"><div class="l">sinθ₁/sinθ₂</div><div class="v">${n.toFixed(2)}</div></div></div>
+      <div class="stg"><svg viewBox="0 0 440 190"><rect x="60" y="${y0}" width="320" height="${h}" fill="rgba(34,91,140,.13)" stroke="var(--phy)"/><line x1="${ox}" y1="8" x2="${ox}" y2="184" stroke="var(--tx3)" stroke-dasharray="3,3"/><line x1="${ox-55*Math.tan(th1)}" y1="5" x2="${ox}" y2="${y0}" stroke="var(--dg)" stroke-width="2"/><line x1="${ox}" y1="${y0}" x2="${xo}" y2="${y0+h}" stroke="var(--dg)" stroke-width="2"/><line x1="${xo}" y1="${y0+h}" x2="${xo+55*Math.tan(th1)}" y2="185" stroke="var(--dg)" stroke-width="2"/></svg></div>`;
+      el.querySelector("#on").oninput=e=>{n=+e.target.value;draw()};el.querySelector("#oa").oninput=e=>{ang=+e.target.value;draw()};
+    }else if(m==="tir"){
+      const C=Math.asin(1/n)*180/Math.PI,tir=ang>=C;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>n <strong>${n.toFixed(2)}</strong></label><input type="range" id="on" min="1.2" max="2.4" step=".02" value="${n}"></div><div class="cb"><label>入射角 θ <strong>${ang}°</strong></label><input type="range" id="oa" min="0" max="80" value="${ang}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">临界角 C</div><div class="v">${C.toFixed(2)}°</div></div><div class="rd"><div class="l">状态</div><div class="v" style="color:${tir?"var(--ok)":"var(--tx)"}">${tir?"全反射!":"折射+反射"}</div></div></div>`;
+      el.querySelector("#on").oninput=e=>{n=+e.target.value;draw()};el.querySelector("#oa").oninput=e=>{ang=+e.target.value;draw()};
+    }else if(m==="slit"){
+      const dx=Lm*lam*1e-3/dMm,rgb=wRgb(lam);
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>λ <strong>${lam}nm</strong></label><input type="range" id="ol" min="400" max="700" value="${lam}"></div><div class="cb"><label>d <strong>${dMm.toFixed(2)}mm</strong></label><input type="range" id="od" min=".1" max=".8" step=".02" value="${dMm}"></div><div class="cb"><label>L <strong>${Lm.toFixed(2)}m</strong></label><input type="range" id="oL" min=".4" max="1.6" step=".05" value="${Lm}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">条纹间距 Δx</div><div class="v">${dx.toFixed(3)}mm</div></div><div class="rd"><div class="l">1→6亮纹(5Δx)</div><div class="v">${(5*dx).toFixed(3)}mm</div></div></div>
+      <div class="stg"><canvas id="dsc" width="520" height="76" style="background:#070908"></canvas></div>`;
+      const cx=el.querySelector("#dsc").getContext("2d");for(let x=0;x<520;x++){const mm=(x-260)/26,al=Math.pow(Math.cos(Math.PI*mm/dx),2)*Math.exp(-mm*mm/240);cx.fillStyle=`rgb(${rgb[0]*al|0},${rgb[1]*al|0},${rgb[2]*al|0})`;cx.fillRect(x,0,1,76)}
+      el.querySelector("#ol").oninput=e=>{lam=+e.target.value;draw()};el.querySelector("#od").oninput=e=>{dMm=+e.target.value;draw()};el.querySelector("#oL").oninput=e=>{Lm=+e.target.value;draw()};
+    }else{
+      const v=Math.abs(u-f)<.4?Infinity:(u*f)/(u-f);
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>物距 u <strong>${u}cm</strong></label><input type="range" id="lu" min="4" max="50" value="${u}"></div><div class="cb"><label>焦距 f <strong>${f}cm</strong></label><input type="range" id="lf" min="6" max="24" value="${f}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">像距 v</div><div class="v">${isFinite(v)?v.toFixed(2)+"cm":"∞"}</div></div><div class="rd"><div class="l">放大率</div><div class="v">${isFinite(v)?Math.abs(v/u).toFixed(2)+"×":"—"}</div></div><div class="rd"><div class="l">像性质</div><div class="v">${!isFinite(v)?"平行光":(v>0?"倒立实像":"正立虚像")}</div></div></div>`;
+      el.querySelector("#lu").oninput=e=>{u=+e.target.value;draw()};el.querySelector("#lf").oninput=e=>{f=+e.target.value;draw()};
+    }
+    el.querySelector("#o1").onclick=()=>{m="slab";draw()};el.querySelector("#o2").onclick=()=>{m="tir";draw()};el.querySelector("#o3").onclick=()=>{m="slit";draw()};el.querySelector("#o4").onclick=()=>{m="lens";draw()};
+  };draw();
+};
+
+ENG.gauge=(el)=>{
+  let t="v",div=20,val=12.45,qm=0,fb="";
+  const fmt=()=>t==="v"?val.toFixed(div===10?1:2):val.toFixed(3);
+  const draw=()=>{
+    let svg="";
+    if(t==="v"){
+      const pr=1/div,sn=Math.round(val/pr)*pr;val=sn;const mi=Math.floor(sn+1e-6),k=Math.round((sn-mi)/pr),pm=14,s0=Math.max(0,mi-6),vL=div===10?9:div===20?19:49,vs=36+(sn-s0)*pm;
+      svg=`<svg viewBox="0 0 560 120"><rect x="10" y="14" width="540" height="40" fill="var(--sf2)" stroke="var(--bd2)"/>`;
+      for(let m=s0;m<=s0+35;m++){const x=36+(m-s0)*pm;if(x>545)break;svg+=`<line x1="${x}" y1="54" x2="${x}" y2="${m%10===0?32:m%5===0?40:44}" stroke="var(--tx)"/>${m%10===0?`<text x="${x}" y="28" text-anchor="middle" font-size="10" font-family="var(--mono)">${m/10}</text>`:""}`}
+      svg+=`<rect x="${vs-6}" y="56" width="${Math.min(490,vL*pm+12)}" height="36" fill="var(--phyb)" stroke="var(--phy)"/>`;
+      for(let i=0;i<=div;i++){const x=vs+i*(vL/div)*pm;if(x>545)break;svg+=`<line x1="${x.toFixed(1)}" y1="56" x2="${x.toFixed(1)}" y2="${i===k?82:70}" stroke="${i===k?"var(--dg)":"var(--phy)"}" stroke-width="${i===k?2:1}"/>${i%(div>20?10:5)===0?`<text x="${x.toFixed(1)}" y="89" text-anchor="middle" font-size="9" fill="var(--phy)">${i}</text>`:""}`}
+      svg+=`<text x="14" y="112" font-size="10.5" fill="var(--tx2)">${div}分度(精度${pr.toFixed(2)}mm，不估读) · 对齐格 k=${qm?"?":k}</text></svg>`;
+    }else{
+      const mi=Math.floor(val*2)/2,dr=(val-mi)/.01,ex=50+val*24;
+      svg=`<svg viewBox="0 0 520 130"><rect x="16" y="26" width="260" height="72" fill="var(--sf2)" stroke="var(--bd2)"/><line x1="22" y1="62" x2="276" y2="62" stroke="var(--tx)"/>`;
+      for(let m=0;m<=9;m++){const x=50+m*24;svg+=`<line x1="${x}" y1="62" x2="${x}" y2="42" stroke="var(--tx)" opacity="${m<=mi?1:.15}"/><text x="${x}" y="38" text-anchor="middle" font-size="10" opacity="${m<=mi?1:.15}">${m}</text><line x1="${x+12}" y1="62" x2="${x+12}" y2="78" stroke="var(--phy)" opacity="${m+.5<=mi+.01?1:.15}"/>`}
+      svg+=`<rect x="${ex}" y="12" width="110" height="100" fill="var(--phyb)" stroke="var(--phy)"/>`;
+      for(let off=-8;off<=8;off++){const tk=((Math.round(dr)+off)%50+50)%50,yp=62-off*4.8+(dr-Math.round(dr))*4.8;if(yp<16||yp>108)continue;svg+=`<line x1="${ex}" y1="${yp}" x2="${ex+(tk%5===0?22:12)}" y2="${yp}" stroke="var(--phy)"/>${tk%5===0?`<text x="${ex+26}" y="${yp+3}" font-size="9.5" font-family="var(--mono)">${tk}</text>`:""}`}
+      svg+=`<line x1="${ex-4}" y1="62" x2="${ex+14}" y2="62" stroke="var(--dg)" stroke-width="1.5"/><text x="16" y="124" font-size="10.5" fill="var(--tx2)">螺旋测微器(必须估读一位至 0.001mm)</text></svg>`;
+    }
+    el.innerHTML=`<div class="row"><button class="btn sm ${t==="v"?"phy":""}" id="gv">游标卡尺</button><button class="btn sm ${t==="m"?"phy":""}" id="gm">螺旋测微器</button>${t==="v"?`<select id="gd" class="btn sm"><option value="10" ${div===10?"selected":""}>10分度</option><option value="20" ${div===20?"selected":""}>20分度</option><option value="50" ${div===50?"selected":""}>50分度</option></select>`:""}<button class="btn sm p" id="gr">随机出题考核</button></div>
+    <div class="stg">${svg}</div>
+    ${qm?`<div class="row"><input id="ga" placeholder="输入mm读数" style="width:140px;height:34px;border:1px solid var(--bd);border-radius:6px;padding:0 8px"><button class="btn sm phy" id="gc">核对</button></div>${fb?`<div class="co ${fb[0]==="✓"?"o":"w"}">${fb}</div>`:""}`:`<div class="ctrs"><div class="cb"><label>调节尺寸 <strong>${fmt()} mm</strong></label><input type="range" id="gs" min=".5" max="${t==="v"?24:8.5}" step="${t==="v"?1/div:.005}" value="${val}"></div></div>`}`;
+    el.querySelector("#gv").onclick=()=>{t="v";qm=0;val=12.45;draw()};el.querySelector("#gm").onclick=()=>{t="m";qm=0;val=3.742;draw()};
+    if(el.querySelector("#gd"))el.querySelector("#gd").onchange=e=>{div=+e.target.value;draw()};
+    el.querySelector("#gr").onclick=()=>{qm=1;fb="";val=t==="v"?Math.round((3+Math.random()*18)*div)/div:Math.round((1+Math.random()*7)*1000)/1000;draw()};
+    if(el.querySelector("#gs"))el.querySelector("#gs").oninput=e=>{val=+e.target.value;draw()};
+    if(el.querySelector("#gc"))el.querySelector("#gc").onclick=()=>{const a=el.querySelector("#ga").value.trim(),num=parseFloat(a);fb=Math.abs(num-val)<(t==="m"?.003:.001)?`✓ 正确！规范读数：${fmt()} mm (注意小数位！)`:`有偏差，正确读数应为 ${fmt()} mm`;draw()};
+  };draw();
+};
+
+ENG.circ=(el,p)=>{
+  const l=p.l||"res";
+  if(l==="mm"){let rng=10,rx=180;const d=()=>{const f=15*rng/(15*rng+rx);el.innerHTML=`<div class="ctrs"><div class="cb"><label>欧姆倍率</label><select id="mr"><option value="1" ${rng===1?"selected":""}>×1</option><option value="10" ${rng===10?"selected":""}>×10</option><option value="100" ${rng===100?"selected":""}>×100</option><option value="1000" ${rng===1000?"selected":""}>×1k</option></select></div><div class="cb"><label>待测 R_x <strong>${rx}Ω</strong></label><input type="range" id="mx" min="10" max="15000" step="10" value="${rx}"></div></div><div class="rds"><div class="rd"><div class="l">指针位置(0.3~0.7最佳)</div><div class="v">${(f*100).toFixed(0)}%</div></div><div class="rd"><div class="l">建议</div><div class="v">${f<.3?"换大倍率":f>.7?"换小倍率":"最佳中值区✓"}</div></div></div>`;el.querySelector("#mr").onchange=e=>{rng=+e.target.value;d()};el.querySelector("#mx").oninput=e=>{rx=+e.target.value;d()}};d();return}
+  if(l==="rc"){let E=6,R=2000,C=470;const d=()=>{const tau=R*C*1e-6,pts=Array.from({length:36},(_,i)=>{const t=5*tau*i/35;return{x:t,y:(E/R*1000)*Math.exp(-t/tau)}});el.innerHTML=`<div class="ctrs"><div class="cb"><label>E <strong>${E}V</strong></label><input type="range" id="rE" min="2" max="12" value="${E}"></div><div class="cb"><label>R <strong>${R}Ω</strong></label><input type="range" id="rR" min="500" max="5000" step="100" value="${R}"></div><div class="cb"><label>C <strong>${C}μF</strong></label><input type="range" id="rC" min="100" max="2200" step="20" value="${C}"></div></div><div class="rds"><div class="rd"><div class="l">τ=RC</div><div class="v">${tau.toFixed(2)}s</div></div><div class="rd"><div class="l">Q=CU(面积)</div><div class="v">${(C*E*1e-3).toFixed(2)}mC</div></div></div><div class="stg">${plot({xl:"t (s)",yl:"i (mA)",y0:0,s:[{d:pts,f:1,c:"var(--phy)"}]})}</div>`;el.querySelector("#rE").oninput=e=>{E=+e.target.value;d()};el.querySelector("#rR").oninput=e=>{R=+e.target.value;d()};el.querySelector("#rC").oninput=e=>{C=+e.target.value;d()}};d();return}
+  if(l==="tf"){let n1=200,n2=400,ac=1,cr=1;const d=()=>{const U2=ac?6*n2/n1*(cr?.96:.32):0;el.innerHTML=`<div class="ctrs"><div class="cb"><label>n₁</label><select id="t1">${[100,200,400,800].map(v=>`<option value="${v}" ${n1===v?"selected":""}>${v}</option>`).join("")}</select></div><div class="cb"><label>n₂</label><select id="t2">${[100,200,400,800].map(v=>`<option value="${v}" ${n2===v?"selected":""}>${v}</option>`).join("")}</select></div><div class="cb"><label><input type="checkbox" id="ta" ${ac?"checked":""}> 交流电</label><label><input type="checkbox" id="tc" ${cr?"checked":""}> 铁芯闭合</label></div></div><div class="rds"><div class="rd"><div class="l">输入 U₁</div><div class="v">6.0V</div></div><div class="rd"><div class="l">理想 U₂</div><div class="v">${ac?(6*n2/n1).toFixed(2):"0.00"}V</div></div><div class="rd"><div class="l">实测 U₂</div><div class="v">${U2.toFixed(2)}V</div></div></div>`;el.querySelector("#t1").onchange=e=>{n1=+e.target.value;d()};el.querySelector("#t2").onchange=e=>{n2=+e.target.value;d()};el.querySelector("#ta").onchange=e=>{ac=e.target.checked;d()};el.querySelector("#tc").onchange=e=>{cr=e.target.checked;d()}};d();return}
+  if(l==="lenz"){let pole="N",act="in";const d=()=>{const same=(pole==="N"&&act==="in")||(pole==="S"&&act==="out");el.innerHTML=`<div class="ctrs"><div class="cb"><label>磁极</label><select id="lp"><option value="N" ${pole==="N"?"selected":""}>N极朝下</option><option value="S" ${pole==="S"?"selected":""}>S极朝下</option></select></div><div class="cb"><label>动作</label><select id="la"><option value="in" ${act==="in"?"selected":""}>插入</option><option value="out" ${act==="out"?"selected":""}>拔出</option></select></div></div><div class="rds"><div class="rd"><div class="l">B_原</div><div class="v">${pole==="N"?"向下↓":"向上↑"}</div></div><div class="rd"><div class="l">B_感</div><div class="v">${same?"向上↑(上N)":"向下↓(上S)"}</div></div><div class="rd"><div class="l">受力</div><div class="v">${act==="in"?"排斥(来拒)":"吸引(去留)"}</div></div><div class="rd"><div class="l">指针</div><div class="v">偏${same?"右":"左"}</div></div></div>`;el.querySelector("#lp").onchange=e=>{pole=e.target.value;d()};el.querySelector("#la").onchange=e=>{act=e.target.value;d()}};d();return}
+  if(l==="sen"){let lux=150,Rp=5000;const d=()=>{const Rs=Math.round(50000/Math.pow(lux+5,.7)),Vo=5*Rs/(Rs+Rp);el.innerHTML=`<div class="ctrs"><div class="cb"><label>光照 <strong>${lux}lux</strong></label><input type="range" id="sx" min="5" max="800" value="${lux}"></div><div class="cb"><label>电位器 R_p <strong>${Rp}Ω</strong></label><input type="range" id="sp" min="1000" max="15000" step="500" value="${Rp}"></div></div><div class="rds"><div class="rd"><div class="l">LDR阻值</div><div class="v">${Rs}Ω</div></div><div class="rd"><div class="l">分压 U_out</div><div class="v">${Vo.toFixed(2)}V</div></div><div class="rd"><div class="l">路灯(阈值2.5V)</div><div class="v">${Vo>=2.5?"● 亮灯":"○ 关闭"}</div></div></div>`;el.querySelector("#sx").oninput=e=>{lux=+e.target.value;d()};el.querySelector("#sp").oninput=e=>{Rp=+e.target.value;d()}};d();return}
+  // Volt-Ammeter, Bulb, EMF, Half-Deflection, Meter-Conversion (MNA Powered!)
+  let w=l==="emf"?"ee":l==="bulb"?"ed":"el",fr=.5,E=l==="emf"?1.5:4.5,r=l==="emf"?1.2:.8,Rx=6,RA=.4,RV=3000;
+  const ev=f=>{
+    const Rp=Math.max(.08,20*f),Rq=Math.max(.08,20*(1-f));let Rl=Rx;
+    for(let it=0;it<(l==="bulb"?10:1);it++){
+      let res;
+      if(l==="emf"){
+        res=w==="ee"?solveMNA(3,[{id:"b",a:0,b:1,R:r,Is:E/r},{id:"V",a:1,b:0,R:RV},{id:"A",a:1,b:2,R:RA},{id:"R",a:2,b:0,R:Rp}]):solveMNA(3,[{id:"b",a:0,b:1,R:r,Is:E/r},{id:"A",a:1,b:2,R:RA},{id:"V",a:2,b:0,R:RV},{id:"R",a:2,b:0,R:Rp}]);
+        const U=res.V[w==="ee"?1:2],I=res.I.A;return{U,I,R:U/Math.max(1e-5,I)};
+      }
+      const ed=w==="ed"?[{id:"b",a:0,b:1,R:r,Is:E/r},{a:1,b:2,R:Rq},{a:2,b:0,R:Rp},{id:"A",a:2,b:3,R:RA},{a:3,b:0,R:Rl},{id:"V",a:3,b:0,R:RV}]:[{id:"b",a:0,b:1,R:r,Is:E/r},{a:1,b:2,R:Rq},{id:"A",a:2,b:3,R:RA},{a:3,b:0,R:Rl},{id:"V",a:w==="il"?2:3,b:0,R:RV}];
+      res=solveMNA(4,ed);const U=res.V[w==="il"?2:3],I=res.I.A;if(l==="bulb")Rl=2+4.2*Math.pow(Math.max(0,U),.72);if(it===(l==="bulb"?9:0))return{U,I,R:U/Math.max(1e-5,I),Rt:Rl};
+    }
+  };
+  const d=()=>{
+    const c=ev(fr),pts=Array.from({length:16},(_,i)=>ev(.04+.96*i/15)).map(x=>l==="bulb"?{x:x.U,y:x.I}:{x:x.I,y:x.U}),rg=linReg(pts);
+    el.innerHTML=`<div class="ctrs"><div class="cb"><label>接法</label><select id="cw">${l==="emf"?`<option value="ee" ${w==="ee"?"selected":""}>外接(E/r都偏小)</option><option value="ei" ${w==="ei"?"selected":""}>内接(E准r偏大)</option>`:`<option value="el" ${w==="el"?"selected":""}>限流外接(偏小)</option><option value="il" ${w==="il"?"selected":""}>限流内接(偏大)</option><option value="ed" ${w==="ed"?"selected":""}>分压外接(从0调)</option>`}</select></div>
+    <div class="cb"><label>滑片 <strong>${Math.round(fr*100)}%</strong></label><input type="range" id="cf" min=".04" max="1" step=".02" value="${fr}"></div>
+    <div class="cb"><label>E <strong>${E.toFixed(1)}V</strong></label><input type="range" id="cE" min="1" max="12" step=".5" value="${E}"></div>
+    <div class="cb"><label>r <strong>${r.toFixed(1)}Ω</strong></label><input type="range" id="cr" min=".2" max="10" step=".2" value="${r}"></div></div>
+    <div class="rds"><div class="rd"><div class="l">U / I</div><div class="v">${c.U.toFixed(2)}V / ${c.I.toFixed(3)}A</div></div><div class="rd"><div class="l">${l==="emf"?"拟合 E_测 / r_测":"R_测 = U/I"}</div><div class="v">${l==="emf"&&rg?`${rg.b.toFixed(2)}V / ${Math.abs(rg.k).toFixed(2)}Ω`:`${c.R.toFixed(2)}Ω`}</div></div><div class="rd"><div class="l">真实参照</div><div class="v">${l==="emf"?`${E}V/${r}Ω`:`${(c.Rt||Rx).toFixed(2)}Ω`}</div></div></div>
+    <div class="stg">${plot({xl:l==="bulb"?"U (V)":"I (A)",yl:l==="bulb"?"I (A)":"U (V)",x0:0,y0:0,s:[{d:pts,pts:1,c:"var(--phy)"}]})}</div>`;
+    el.querySelector("#cw").onchange=e=>{w=e.target.value;d()};el.querySelector("#cf").oninput=e=>{fr=+e.target.value;d()};el.querySelector("#cE").oninput=e=>{E=+e.target.value;d()};el.querySelector("#cr").oninput=e=>{r=+e.target.value;d()};
+  };d();
+};
+
+/* Chemistry Engines */
+ENG.cbench=(el)=>{
+  let sel=[],heat=0,tyn=0;
+  const draw=()=>{
+    const sSet=new Set(sel);
+    const hit=RXN.find(r=>r.k.every(id=>sSet.has(id)));
+    const needH=hit&&hit.hr&&!heat;
+    const liq=hit?(needH?"#EEF4F6":(hit.rev&&heat?hit.rev:hit.lc)):(sel.length?(CR.find(x=>x.id===sel[sel.length-1])||{color:"#F4F8FA"}).color:"transparent");
+    const svg=`<svg viewBox="0 0 360 155"><rect x="130" y="25" width="100" height="104" rx="12" fill="none" stroke="var(--bd2)" stroke-width="2.5"/>
+    ${hit&&hit.lt?`<rect x="133" y="54" width="94" height="36" fill="${hit.lt}"/><rect x="133" y="90" width="94" height="36" rx="4" fill="${hit.lb}"/>`:`<rect x="133" y="68" width="94" height="58" rx="6" fill="${liq}" opacity="${sel.length?.88:0}"/>`}
+    ${hit&&hit.p&&!needH?`<rect x="134" y="114" width="92" height="12" rx="4" fill="${hit.p}"/><text x="240" y="122" font-size="10.5" fill="var(--tx)">沉淀:${hit.pl}</text>`:""}
+    ${hit&&hit.g&&!needH?`<circle cx="160" cy="84" r="3" fill="#fff" opacity=".8"/><circle cx="182" cy="74" r="4" fill="#fff" opacity=".8"/><circle cx="195" cy="92" r="3" fill="#fff" opacity=".8"/><text x="240" y="42" font-size="10.5" fill="var(--dg)">↑ ${hit.g}</text>`:""}
+    ${heat?`<path d="M168 150 Q180 124 192 150 Z" fill="#F97316"/>`:""}
+    ${tyn?`<line x1="20" y1="92" x2="340" y2="92" stroke="#EF4444" stroke-width="${hit&&hit.t.includes("胶体")?4:1.2}" opacity="${hit&&hit.t.includes("胶体")?.85:.3}"/>`:""}</svg>`;
+    el.innerHTML=`<div class="row"><button class="btn sm ${heat?"dg":""}" id="chh">${heat?"🔥 加热中(点击熄灭)":"点燃酒精灯/水浴"}</button><button class="btn sm ${tyn?"chm":""}" id="cht">激光(丁达尔)</button><button class="btn sm" id="chc">清空试管</button></div>
+    <div style="font-size:12px;margin-bottom:5px;color:var(--tx2)">已选试剂 (${sel.length}/3)：${sel.map(i=>CR.find(x=>x.id===i).name).join(" + ")||"请从下方点击添加"}</div>
+    <div class="rs">${CR.map(r=>`<button class="rb ${sel.includes(r.id)?"on":""}" data-r="${r.id}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.color};border:1px solid #888;margin-right:3px"></span><b>${r.name}</b></button>`).join("")}</div>
+    <div class="stg" style="text-align:center">${svg}</div>
+    ${hit?(needH?`<div class="co w">⚠ <strong>${hit.t}</strong> 需要加热条件！点击上方「点燃酒精灯/水浴」。</div>`:`<div class="co o"><strong>${hit.t}</strong><br>方程：<code>${hit.eq}</code><br>现象：${hit.o}</div>`):(sel.length>=2?'<div class="co">未匹配到剧烈特征反应（或属常规混合/需特定前置步骤）。试试 FeCl₃+KSCN、MnO₂+浓盐酸(加热)、I₂+CCl₄、Na+水 等！</div>':"")}`;
+    el.querySelectorAll(".rb").forEach(b=>b.onclick=()=>{const id=b.dataset.r;if(sel.includes(id))sel=sel.filter(x=>x!==id);else{if(sel.length>=3)sel.shift();sel.push(id)}draw()});
+    el.querySelector("#chh").onclick=()=>{heat=!heat;draw()};el.querySelector("#cht").onclick=()=>{tyn=!tyn;draw()};el.querySelector("#chc").onclick=()=>{sel=[];heat=0;tyn=0;draw()};
+  };draw();
+};
+
+ENG.csol=(el)=>{
+  let c=0.5,V=250,errs={};
+  const EList=[["lookUp","仰视定容(V偏大)",.94],["lookDn","俯视定容(V偏小)",1.06],["hot","未冷却转移(V偏小)",1.03],["noWash","未洗涤烧杯玻璃棒(n偏小)",.92],["addW","摇匀后补水(V偏大)",.95],["wet","容量瓶内原有水珠(无影响)",1],["bal","左码右物用游码(n偏小)",.93]];
+  const d=()=>{
+    let f=1;EList.forEach(x=>{if(errs[x[0]])f*=x[2]});const cR=c*f;
+    el.innerHTML=`<div class="ctrs"><div class="cb"><label>目标浓度 <strong>${c.toFixed(2)}mol/L</strong></label><input type="range" id="sc" min=".1" max="2" step=".1" value="${c}"></div><div class="cb"><label>容量瓶规格</label><select id="sV">${[100,250,500,1000].map(v=>`<option value="${v}" ${V===v?"selected":""}>${v}mL</option>`).join("")}</select></div></div>
+    <div class="rds"><div class="rd"><div class="l">应称NaCl质量</div><div class="v">${(c*V/1000*58.44).toFixed(1)}g</div></div><div class="rd"><div class="l">实际浓度</div><div class="v" style="color:${Math.abs(f-1)>.005?"var(--dg)":"var(--ok)"}">${cR.toFixed(3)}mol/L</div></div><div class="rd"><div class="l">误差判定</div><div class="v">${f>1.005?"偏高 +"+((f-1)*100).toFixed(1)+"%":f<.995?"偏低 "+((f-1)*100).toFixed(1)+"%":"准确"}</div></div></div>
+    <div style="font-size:12px;margin-bottom:4px">勾选操作失误实时观察浓度偏差：</div>
+    ${EList.map(x=>`<label style="display:block;padding:4px 0;font-size:12.5px"><input type="checkbox" data-e="${x[0]}" ${errs[x[0]]?"checked":""}> ${x[1]}</label>`).join("")}`;
+    el.querySelector("#sc").oninput=e=>{c=+e.target.value;d()};el.querySelector("#sV").onchange=e=>{V=+e.target.value;d()};
+    el.querySelectorAll("[data-e]").forEach(cb=>cb.onchange=()=>{errs[cb.dataset.e]=cb.checked;d()});
+  };d();
+};
+
+ENG.ctit=(el,p)=>{
+  let m=p.m||"tit",aT="HCl",bT="NaOH",ind="pp",Vb=25;
+  const calcPH=(vB)=>{
+    const Va=25,ca=.1,cb=.1,Kw=1e-14,Ka=1.75e-5,Kb=1.8e-5,Vt=Va+vB,cA=ca*Va/Vt,cB=cb*vB/Vt;
+    const f=h=>{const oh=Kw/h;let rhs=cB;if(bT==="NH3")rhs=cB*(Kb/oh)/(1+Kb/oh);let lhs=cA;if(aT==="AcOH")lhs=cA*Ka/(h+Ka);return h+rhs-oh-lhs};
+    let lo=-14,hi=0;for(let i=0;i<50;i++){const mid=(lo+hi)/2;if(f(Math.pow(10,mid))>0)hi=mid;else lo=mid}
+    return -(lo+hi)/2;
+  };
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="tit"?"chm":""}" id="tm1">酸碱滴定曲线</button><button class="btn sm ${m==="cal"?"chm":""}" id="tm2">中和热测ΔH</button><button class="btn sm ${m==="red"?"chm":""}" id="tm3">氧化还原滴定</button></div>`;
+    if(m==="tit"){
+      const pts=Array.from({length:41},(_,i)=>({x:i*1.25,y:calcPH(i*1.25)}));
+      const pH=calcPH(Vb);
+      const col=ind==="pp"?(pH<8.2?"#F1F5F9":pH>10?"#DB2777":"#F472B6"):(pH<3.1?"#DC2626":pH>4.4?"#EAB308":"#F97316");
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>待测酸(25mL 0.1M)</label><select id="ta"><option value="HCl" ${aT==="HCl"?"selected":""}>HCl (强酸)</option><option value="AcOH" ${aT==="AcOH"?"selected":""}>CH₃COOH (弱酸)</option></select></div>
+      <div class="cb"><label>标准碱(0.1M)</label><select id="tb"><option value="NaOH" ${bT==="NaOH"?"selected":""}>NaOH (强碱)</option><option value="NH3" ${bT==="NH3"?"selected":""}>NH₃·H₂O (弱碱)</option></select></div>
+      <div class="cb"><label>指示剂</label><select id="ti"><option value="pp" ${ind==="pp"?"selected":""}>酚酞(8.2~10)</option><option value="mo" ${ind==="mo"?"selected":""}>甲基橙(3.1~4.4)</option></select></div>
+      <div class="cb"><label>滴入体积 V <strong>${Vb.toFixed(1)}mL</strong></label><input type="range" id="tv" min="0" max="50" step=".5" value="${Vb}"></div></div>
+      <div class="rds"><div class="rd"><div class="l">当前精确 pH</div><div class="v">${pH.toFixed(2)}</div></div><div class="rd"><div class="l">指示剂颜色</div><div class="v" style="color:${col==="#F1F5F9"?"var(--tx3)":col}">■ ${col==="#F1F5F9"?"无色":col==="#DB2777"||col==="#F472B6"?"粉红/红":col==="#DC2626"?"红色":"橙/黄"}</div></div></div>
+      <div class="stg">${plot({xl:"V_碱 (mL)",yl:"pH (电荷守恒求解)",y0:0,y1:14,s:[{d:pts,c:"var(--chm)"},{d:[{x:Vb,y:pH}],l:false,pts:1,r:5,c:"var(--dg)"}]})}</div>`;
+      el.querySelector("#ta").onchange=e=>{aT=e.target.value;draw()};el.querySelector("#tb").onchange=e=>{bT=e.target.value;draw()};el.querySelector("#ti").onchange=e=>{ind=e.target.value;draw()};el.querySelector("#tv").oninput=e=>{Vb=+e.target.value;draw()};
+    }else if(m==="cal"){
+      const Q=4.18*100*3.3,dH=-Q/(0.025*1000);
+      el.innerHTML=bar+`<div class="co o">50mL 0.50M HCl + 50mL 0.55M NaOH：Δt≈3.3℃ → Q=4.18×100×3.3=${Q.toFixed(0)}J → ΔH≈<strong>${dH.toFixed(1)} kJ/mol</strong> (理论-57.3kJ/mol)。<br>金属搅拌器/不洗温度计→|ΔH|偏小(ΔH偏大)；浓硫酸→|ΔH|偏大。</div>`;
+    }else{
+      el.innerHTML=bar+`<div class="co">• 高锰酸钾法(自指示)：紫红变浅粉红半分钟不褪！仅用稀H₂SO₄酸化(禁盐酸Cl⁻干扰、禁硝酸氧化)。<br>• 间接碘量法(淀粉)：I₂+2S₂O₃²⁻=2I⁻+S₄O₆²⁻，近淡黄加淀粉，蓝→无色半分钟不复蓝。</div>`;
+    }
+    el.querySelector("#tm1").onclick=()=>{m="tit";draw()};el.querySelector("#tm2").onclick=()=>{m="cal";draw()};el.querySelector("#tm3").onclick=()=>{m="red";draw()};
+  };draw();
+};
+
+ENG.celec=(el,p)=>{
+  let m=p.m||"gal",a="Zn",c="Cu",ely="H2SO4",temp=25,pr=1;
+  const E0={Mg:-2.37,Al:-1.66,Zn:-.76,Fe:-.44,Cu:.34,Ag:.80,C:0};
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="gal"?"chm":""}" id="eg">原电池</button><button class="btn sm ${m==="ely"?"chm":""}" id="el">电解池</button><button class="btn sm ${m==="eq"?"chm":""}" id="eq">平衡移动</button></div>`;
+    if(m==="gal"){
+      const special=ely==="NaOH"&&((a==="Mg"&&c==="Al")||(a==="Al"&&c==="Mg"));
+      const an=special?"Al":(E0[a]<E0[c]?a:c),ca=special?"Mg":(an===a?c:a);
+      const emf=special?1.2:Math.abs(E0[a]-E0[c]);
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>电极1</label><select id="ea">${["Mg","Al","Zn","Fe","Cu","Ag","C"].map(x=>`<option ${a===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="cb"><label>电极2</label><select id="ec">${["Mg","Al","Zn","Fe","Cu","Ag","C"].map(x=>`<option ${c===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="cb"><label>电解质</label><select id="ey"><option value="H2SO4" ${ely==="H2SO4"?"selected":""}>稀H₂SO₄</option><option value="CuSO4" ${ely==="CuSO4"?"selected":""}>CuSO₄</option><option value="NaOH" ${ely==="NaOH"?"selected":""}>NaOH(测Al!)</option></select></div></div>
+      <div class="rds"><div class="rd"><div class="l">负极(氧化失e⁻)</div><div class="v">${an}</div></div><div class="rd"><div class="l">正极(还原得e⁻)</div><div class="v">${ca}</div></div><div class="rd"><div class="l">理论电动势</div><div class="v">${emf.toFixed(2)}V</div></div></div>
+      <div class="co ${special?"w":"o"}">${special?"⚠ 高考经典反常：NaOH中 Al 能自发反应而 Mg 不能，故【Al 作负极】！":""} 电子外电路 ${an} → ${ca}；溶液阳离子→${ca}极，阴离子→${an}极。</div>`;
+      el.querySelector("#ea").onchange=e=>{a=e.target.value;draw()};el.querySelector("#ec").onchange=e=>{c=e.target.value;draw()};el.querySelector("#ey").onchange=e=>{ely=e.target.value;draw()};
+    }else if(m==="ely"){
+      el.innerHTML=bar+`<div class="co">惰性碳棒电解饱和食盐水：<br>• 阳极(接正极)：2Cl⁻ - 2e⁻ = Cl₂↑（湿润淀粉KI变蓝）<br>• 阴极(接负极)：2H₂O + 2e⁻ = H₂↑ + 2OH⁻（酚酞变红！）<br>若换 Cu/Fe 作阳极，金属自身优先溶解！</div>`;
+    }else{
+      const alpha=Math.min(.98,Math.max(.05,.25*Math.exp((temp-25)/30)/Math.pow(pr,.45)));
+      const bg=`rgba(181,75,29,${(alpha*0.85+0.08).toFixed(2)})`;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>温度 T <strong>${temp}°C</strong></label><input type="range" id="et" min="0" max="90" value="${temp}"></div><div class="cb"><label>压强 P <strong>${pr.toFixed(1)}atm</strong></label><input type="range" id="ep" min=".5" max="5" step=".1" value="${pr}"></div></div>
+      <div class="stg"><div style="height:58px;border-radius:8px;background:${bg};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">2NO₂(红棕) ⇌ N₂O₄(无色)  ΔH&lt;0  |  NO₂占比 ≈ ${(alpha*100).toFixed(0)}%</div></div>`;
+      el.querySelector("#et").oninput=e=>{temp=+e.target.value;draw()};el.querySelector("#ep").oninput=e=>{pr=+e.target.value;draw()};
+    }
+    el.querySelector("#eg").onclick=()=>{m="gal";draw()};el.querySelector("#el").onclick=()=>{m="ely";draw()};el.querySelector("#eq").onclick=()=>{m="eq";draw()};
+  };draw();
+};
+
+/* Biology Engines */
+ENG.micro=(el,p)=>{
+  let sp=p.sp||"onion",sol=p.sol||"w",mag=p.mag||400,blur=0,light=100;
+  const draw=()=>{
+    el.innerHTML=`<div class="ctrs">
+      <div class="cb"><label>标本</label><select id="ms"><option value="onion" ${sp==="onion"?"selected":""}>洋葱外表皮(质壁)</option><option value="elodea" ${sp==="elodea"?"selected":""}>黑藻叶(叶绿体)</option><option value="mito" ${sp==="mito"?"selected":""}>根尖有丝分裂</option><option value="meio" ${sp==="meio"?"selected":""}>减数分裂示意</option><option value="poly" ${sp==="poly"?"selected":""}>低温4n加倍</option><option value="hemo" ${sp==="hemo"?"selected":""}>血球计数板25×16</option></select></div>
+      <div class="cb"><label>滴加溶液</label><select id="ml"><option value="w" ${sol==="w"?"selected":""}>清水(饱满/复原)</option><option value="suc03" ${sol==="suc03"?"selected":""}>0.3g/mL蔗糖(分离)</option><option value="kno3" ${sol==="kno3"?"selected":""}>KNO₃(自动复原!)</option><option value="try" ${sol==="try"?"selected":""}>台盼蓝(死蓝活白)</option></select></div>
+      <div class="cb"><label>总倍率</label><select id="mm"><option value="40" ${mag===40?"selected":""}>40×(低)</option><option value="100" ${mag===100?"selected":""}>100×(中)</option><option value="400" ${mag===400?"selected":""}>400×(高)</option></select></div>
+      <div class="cb"><label>细准焦离焦 <strong>${blur.toFixed(1)}</strong></label><input type="range" id="mb" min="0" max="4" step=".2" value="${blur}"></div>
+    </div>
+    <div class="stg" style="text-align:center"><canvas id="mcv" width="320" height="240" style="max-width:340px;margin:0 auto;border-radius:50%;filter:blur(${blur}px) brightness(${light/100})"></canvas></div>
+    <div class="co">${sp==="hemo"?"25×16型(400小格)：取4角+中心共5中格(80小格)，N/mL = n × 5×10⁴ × 稀释倍数，压线计上不计下计左不计右！":(sol==="suc03"?"质壁分离：原生质层收缩，紫色液泡变小颜色变深，间隙充满无色外界蔗糖溶液！":(sol==="kno3"?"KNO₃：先质壁分离，主动吸收K⁺和NO₃⁻后自动吸水复原！":"高倍镜下严禁转动粗准焦螺旋！旋转180°细胞质环流方向不变。"))}</div>`;
+    const cv=el.querySelector("#mcv"),cx=cv.getContext("2d");cx.fillStyle="#F8FAF5";cx.fillRect(0,0,320,240);
+    const cols=mag===40?6:mag===100?4:2,rows=mag===40?5:mag===100?3:2,cw=320/cols,ch=240/rows;
+    if(sp==="hemo"){
+      cx.strokeStyle="#2A5C45";cx.lineWidth=1;for(let i=0;i<=8;i++){cx.beginPath();cx.moveTo(i*40,0);cx.lineTo(i*40,240);cx.stroke();cx.beginPath();cx.moveTo(0,i*30);cx.lineTo(320,i*30);cx.stroke()}
+      cx.fillStyle="#B45309";for(let i=0;i<24;i++){cx.beginPath();cx.arc(15+(i*53)%290,15+(i*37)%210,5,0,7);cx.fill()}
+    }else for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const x=c*cw+6,y=r*ch+6,w=cw-12,h=ch-12;
+      cx.strokeStyle="#3C6E44";cx.lineWidth=2;cx.strokeRect(x,y,w,h);
+      if(sp==="onion"){const sh=sol==="suc03"?0.22:sol==="kno3"?0.08:0.03;cx.fillStyle=sol==="try"?(r===0&&c===0?"#2563EB":"#EFF6FF"):`rgba(126,34,206,${sol==="suc03"?.72:.38})`;cx.fillRect(x+w*sh,y+h*sh,w*(1-2*sh),h*(1-2*sh))}
+      else if(sp==="elodea"){cx.fillStyle="#22C55E";for(let k=0;k<7;k++){cx.beginPath();cx.ellipse(x+14+(k*19)%(Math.max(12,w-24)),y+14+(k*13)%(Math.max(12,h-24)),6,4,.4,0,7);cx.fill()}}
+      else{cx.fillStyle="#6B21A8";const isAn=(r+c)%3===0;if(isAn){cx.fillRect(x+w*.2,y+h*.4,w*.18,6);cx.fillRect(x+w*.62,y+h*.4,w*.18,6)}else{cx.beginPath();cx.arc(x+w/2,y+h/2,Math.min(w,h)*(sp==="poly"?.32:.2),0,7);cx.fill()}}
+    }
+    el.querySelector("#ms").onchange=e=>{sp=e.target.value;draw()};el.querySelector("#ml").onchange=e=>{sol=e.target.value;draw()};el.querySelector("#mm").onchange=e=>{mag=+e.target.value;draw()};el.querySelector("#mb").oninput=e=>{blur=+e.target.value;draw()};
+  };draw();
+};
+
+ENG.bassay=(el,p)=>{
+  let m=p.m||"bio",smp=p.smp||"apple",rg="feh",ht=1,T=37,pH=7,noCa=0,noSi=0,sub=0,tip=1,lt="r",mica="n",anf=.2,sTyp="glu";
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="bio"?"bio":""}" id="b1">物质鉴定</button><button class="btn sm ${m==="chr"?"bio":""}" id="b2">色素层析</button><button class="btn sm ${m==="enz"?"bio":""}" id="b3">酶活性</button><button class="btn sm ${m==="rq"?"bio":""}" id="b4">呼吸商RQ</button><button class="btn sm ${m==="col"?"bio":""}" id="b5">胚芽鞘</button><button class="btn sm ${m==="ps"?"bio":""}" id="b6">光合/缓冲</button></div>`;
+    if(m==="bio"){
+      const isSug=["apple","st_amy"].includes(smp),isPr=["soy","st_amy","suc_amy"].includes(smp),isSt=smp==="starch",isFat=smp==="peanut";
+      let res="无明显特征显色",ok=0;
+      if(rg==="feh"){if(!ht)res="⚠ 未50~65℃水浴加热！斐林试剂仍显蓝色";else if(isSug){res="砖红色沉淀 Cu₂O ✓";ok=1}else res="仍为蓝色(非还原糖阴性!)"}
+      if(rg==="biu"){if(isPr){res="紫色(双缩脲检肽键，常温不加热) ✓";ok=1}else res="蓝色(无足够肽键)"}
+      if(rg==="iod"){if(isSt){res="深蓝色 ✓";ok=1}else res="棕黄色(不含淀粉)"}
+      if(rg==="sud"){if(isFat){res="橘黄色脂肪颗粒(需50%酒精洗浮色!) ✓";ok=1}else res="无明显脂肪粒"}
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>样本</label><select id="bs"><option value="apple" ${smp==="apple"?"selected":""}>苹果/梨匀浆</option><option value="suc" ${smp==="suc"?"selected":""}>蔗糖(非还原糖)</option><option value="starch" ${smp==="starch"?"selected":""}>淀粉溶液</option><option value="st_amy" ${smp==="st_amy"?"selected":""}>淀粉+淀粉酶</option><option value="suc_amy" ${smp==="suc_amy"?"selected":""}>蔗糖+淀粉酶</option><option value="soy" ${smp==="soy"?"selected":""}>豆浆/蛋清</option><option value="peanut" ${smp==="peanut"?"selected":""}>花生匀浆</option></select></div><div class="cb"><label>检测试剂</label><select id="br"><option value="feh" ${rg==="feh"?"selected":""}>斐林试剂(甲乙现配)</option><option value="biu" ${rg==="biu"?"selected":""}>双缩脲(先A后B)</option><option value="iod" ${rg==="iod"?"selected":""}>碘液</option><option value="sud" ${rg==="sud"?"selected":""}>苏丹Ⅲ+50%酒精</option></select></div><div class="cb"><label><input type="checkbox" id="bh" ${ht?"checked":""}> 50~65℃水浴加热</label></div></div><div class="co ${ok?"o":"w"}">${res}</div>`;
+      el.querySelector("#bs").onchange=e=>{smp=e.target.value;draw()};el.querySelector("#br").onchange=e=>{rg=e.target.value;draw()};el.querySelector("#bh").onchange=e=>{ht=e.target.checked;draw()};
+    }else if(m==="chr"){
+      const b=sub?[]:[["#F97316","胡萝卜素(橙黄·最快)",4,noSi?.45:1],["#EAB308","叶黄素(黄)",6,noSi?.45:1],["#0F766E","叶绿素a(蓝绿·最宽)",13,noCa?.22:(noSi?.5:1)],["#65A30D","叶绿素b(黄绿·最慢)",9,noCa?.22:(noSi?.5:1)]];
+      el.innerHTML=bar+`<div class="row"><label><input type="checkbox" id="nc" ${noCa?"checked":""}> 忘加CaCO₃</label><label><input type="checkbox" id="ns" ${noSi?"checked":""}> 忘加SiO₂</label><label><input type="checkbox" id="su" ${sub?"checked":""}> 细线浸没层析液</label></div>
+      <div class="stg" style="text-align:center"><div style="width:90px;height:185px;margin:0 auto;border:1px solid var(--bd2);background:#FAFAF5;display:flex;flex-direction:column;justify-content:space-around;padding:8px 0">${b.length?b.map(x=>`<div style="height:${x[2]}px;background:${x[0]};opacity:${x[3]};font-size:8px;color:#fff;line-height:${x[2]}px">${x[1].slice(0,4)}</div>`).join(""):'<div style="color:var(--dg);font-size:11px;padding:8px">无色带！(色素溶于层析液)</div>'}</div></div>`;
+      el.querySelector("#nc").onchange=e=>{noCa=e.target.checked;draw()};el.querySelector("#ns").onchange=e=>{noSi=e.target.checked;draw()};el.querySelector("#su").onchange=e=>{sub=e.target.checked;draw()};
+    }else if(m==="enz"){
+      const rate=t=>t>65?Math.max(0,Math.exp(-(t-37)*(t-37)/380)*(1-(t-65)/20)):Math.exp(-(t-37)*(t-37)/420);
+      const pts=Array.from({length:21},(_,i)=>({x:i*5,y:rate(i*5)*100})),cur=rate(T)*Math.exp(-(pH-7)*(pH-7)/6)*100;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>温度 <strong>${T}°C</strong></label><input type="range" id="et" min="0" max="90" value="${T}"></div><div class="cb"><label>pH <strong>${pH.toFixed(1)}</strong></label><input type="range" id="ep" min="1" max="13" step=".5" value="${pH}"></div></div><div class="rds"><div class="rd"><div class="l">相对酶活性</div><div class="v">${cur.toFixed(0)}%</div></div><div class="rd"><div class="l">状态</div><div class="v">${T<10?"低温抑制(可逆!)":T>65?"高温变性(不可逆!)":"活性区"}</div></div></div><div class="stg">${plot({xl:"温度 (°C)",yl:"相对活性 (%)",y0:0,y1:105,s:[{d:pts,c:"var(--bio)"}]})}</div>`;
+      el.querySelector("#et").oninput=e=>{T=+e.target.value;draw()};el.querySelector("#ep").oninput=e=>{pH=+e.target.value;draw()};
+    }else if(m==="rq"){
+      const vO2=sTyp==="glu"?6*(1-anf):8.5*(1-anf),vCO2=sTyp==="glu"?6*(1-anf)+2*anf*3:6*(1-anf)+2*anf*3,rq=vO2>.01?vCO2/vO2:Infinity;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>底物</label><select id="qt"><option value="glu" ${sTyp==="glu"?"selected":""}>葡萄糖</option><option value="lip" ${sTyp==="lip"?"selected":""}>花生脂质</option></select></div><div class="cb"><label>无氧呼吸比例 <strong>${Math.round(anf*100)}%</strong></label><input type="range" id="qa" min="0" max="1" step=".05" value="${anf}"></div></div><div class="rds"><div class="rd"><div class="l">NaOH瓶左移(VO₂)</div><div class="v">${vO2.toFixed(2)}</div></div><div class="rd"><div class="l">清水瓶位移(VO₂-VCO₂)</div><div class="v">${(vO2-vCO2).toFixed(2)}</div></div><div class="rd"><div class="l">呼吸商 RQ</div><div class="v">${isFinite(rq)?rq.toFixed(2):"∞"}</div></div></div>`;
+      el.querySelector("#qt").onchange=e=>{sTyp=e.target.value;draw()};el.querySelector("#qa").oninput=e=>{anf=+e.target.value;draw()};
+    }else if(m==="col"){
+      let pred="直立生长";if(!tip)pred="不生长不弯曲(无生长素来源)";else if(mica==="l")pred="向左弯曲(左侧被云母阻断)";else if(mica==="r")pred="向右弯曲(右侧被云母阻断)";else if(mica==="c")pred="直立生长(尖端横向运输被阻断!)";else if(lt==="r")pred="向右弯曲(向光弯曲)";else if(lt==="l")pred="向左弯曲(向光弯曲)";
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>尖端</label><select id="ct"><option value="1" ${tip?"selected":""}>保留尖端</option><option value="0" ${!tip?"selected":""}>切去尖端</option></select></div><div class="cb"><label>光照</label><select id="cl"><option value="r" ${lt==="r"?"selected":""}>右侧单侧光</option><option value="l" ${lt==="l"?"selected":""}>左侧单侧光</option><option value="u" ${lt==="u"?"selected":""}>均匀光/暗</option></select></div><div class="cb"><label>云母片位置</label><select id="cm"><option value="n" ${mica==="n"?"selected":""}>无云母</option><option value="c" ${mica==="c"?"selected":""}>尖端正中纵插</option><option value="l" ${mica==="l"?"selected":""}>下部左侧横插</option><option value="r" ${mica==="r"?"selected":""}>下部右侧横插</option></select></div></div><div class="co o">预测结果：<strong>${pred}</strong></div>`;
+      el.querySelector("#ct").onchange=e=>{tip=+e.target.value;draw()};el.querySelector("#cl").onchange=e=>{lt=e.target.value;draw()};el.querySelector("#cm").onchange=e=>{mica=e.target.value;draw()};
+    }else{
+      const pts=Array.from({length:16},(_,i)=>({x:i*10,y:-2+10*(i*10)/(i*10+35)}));
+      el.innerHTML=bar+`<div class="stg">${plot({xl:"光照强度",yl:"净光合速率 (总光合-呼吸)",s:[{d:pts,c:"var(--bio)"}]})}</div><div class="co">曲线与横轴交点为光补偿点(整株净光合=0)；肝匀浆与磷酸缓冲液在加酸碱时波动远小于自来水！</div>`;
+    }
+    [["#b1","bio"],["#b2","chr"],["#b3","enz"],["#b4","rq"],["#b5","col"],["#b6","ps"]].forEach(([q,v])=>el.querySelector(q).onclick=()=>{m=v;draw()});
+  };draw();
+};
+
+ENG.bgen=(el,p)=>{
+  let m=p.m||"mend",trials=200,gen=2,mod="semi",loss=0,bias=0,res=null;
+  const run=()=>{let AA=0,Aa=0,aa=0;for(let i=0;i<trials;i++){const g=(Math.random()<.5?1:0)+(Math.random()<.5?1:0);if(g===2)AA++;else if(g===1)Aa++;else aa++}const chi=Math.pow(AA+Aa-.75*trials,2)/(.75*trials)+Math.pow(aa-.25*trials,2)/(.25*trials);res={AA,Aa,aa,chi}};
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="mend"?"bio":""}" id="g1">孟德尔抽球</button><button class="btn sm ${m==="ms"?"bio":""}" id="g2">¹⁵N复制离心</button><button class="btn sm ${m==="mr"?"bio":""}" id="g3">标记重捕误差</button></div>`;
+    if(m==="mend"){
+      if(!res)run();
+      el.innerHTML=bar+`<div class="row"><button class="btn sm bio" id="rn1">跑20次(小样本波动)</button><button class="btn sm bio" id="rn2">跑2000次(逼近3:1)</button></div><div class="rds"><div class="rd"><div class="l">DD : Dd : dd</div><div class="v">${res.AA}:${res.Aa}:${res.aa}</div></div><div class="rd"><div class="l">显 : 隐</div><div class="v">${((res.AA+res.Aa)/Math.max(1,res.aa)).toFixed(2)} : 1</div></div><div class="rd"><div class="l">χ²(临界3.84)</div><div class="v">${res.chi.toFixed(2)}</div></div></div>`;
+      el.querySelector("#rn1").onclick=()=>{trials=20;run();draw()};el.querySelector("#rn2").onclick=()=>{trials=2000;run();draw()};
+    }else if(m==="ms"){
+      const tot=Math.pow(2,gen),h=mod==="semi"?(gen===0?100:0):(mod==="cons"?100/tot:0),mid=mod==="semi"?(gen===0?0:2/tot*100):(mod==="disp"?(gen===0?0:100):0),lt=100-h-mid;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>复制模型</label><select id="mm"><option value="semi" ${mod==="semi"?"selected":""}>半保留(真实!)</option><option value="cons" ${mod==="cons"?"selected":""}>全保留(1代排否)</option><option value="disp" ${mod==="disp"?"selected":""}>弥散(2代排否)</option></select></div><div class="cb"><label>代数 n <strong>${gen}代 (${tot}个DNA)</strong></label><input type="range" id="gn" min="0" max="5" value="${gen}"></div></div><div class="rds"><div class="rd"><div class="l">重带 ¹⁵N/¹⁵N</div><div class="v">${h.toFixed(1)}%</div></div><div class="rd"><div class="l">中带 ¹⁵N/¹⁴N</div><div class="v">${mid.toFixed(1)}%</div></div><div class="rd"><div class="l">轻带 ¹⁴N/¹⁴N</div><div class="v">${lt.toFixed(1)}%</div></div></div>`;
+      el.querySelector("#mm").onchange=e=>{mod=e.target.value;draw()};el.querySelector("#gn").oninput=e=>{gen=+e.target.value;draw()};
+    }else{
+      const N=200,M=40,n=50,mExp=(M*n/N)*(1-loss/100)*(1+bias/100),N_est=M*n/Math.max(1,mExp);
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>标记物脱落率 <strong>${loss}%</strong></label><input type="range" id="ml" min="0" max="60" step="5" value="${loss}"></div><div class="cb"><label>重捕偏置(负=避捕) <strong>${bias}%</strong></label><input type="range" id="mb" min="-40" max="40" step="5" value="${bias}"></div></div><div class="rds"><div class="rd"><div class="l">真实 N</div><div class="v">${N}</div></div><div class="rd"><div class="l">估算 N=Mn/m</div><div class="v">${N_est.toFixed(0)}</div></div><div class="rd"><div class="l">误差</div><div class="v">${((N_est-N)/N*100).toFixed(1)}%</div></div></div>`;
+      el.querySelector("#ml").oninput=e=>{loss=+e.target.value;draw()};el.querySelector("#mb").oninput=e=>{bias=+e.target.value;draw()};
+    }
+    el.querySelector("#g1").onclick=()=>{m="mend";draw()};el.querySelector("#g2").onclick=()=>{m="ms";draw()};el.querySelector("#g3").onclick=()=>{m="mr";draw()};
+  };draw();
+};
+
+ENG.bbio=(el,p)=>{
+  let m=p.m||"pcr",n=5,dp=5,col=165,ez={E:1,B:1,H:0};
+  const draw=()=>{
+    const bar=`<div class="row"><button class="btn sm ${m==="pcr"?"bio":""}" id="i1">PCR定量与凝胶电泳</button><button class="btn sm ${m==="cfu"?"bio":""}" id="i2">稀释涂布CFU计算</button></div>`;
+    if(m==="pcr"){
+      const tot=Math.pow(2,n),eq=n>=2?tot-2*n:0,pr=2*(tot-1);
+      // Virtual 5000bp circular plasmid cuts: EcoRI@0, BamHI@1800, HindIII@3200
+      const cuts=[];if(ez.E)cuts.push(0);if(ez.B)cuts.push(1800);if(ez.H)cuts.push(3200);
+      let frags=[5000];if(cuts.length>0){frags=[];for(let i=0;i<cuts.length;i++)frags.push(i<cuts.length-1?cuts[i+1]-cuts[i]:5000-cuts[i]+cuts[0])}
+      const yBp=bp=>20+(1-(Math.log10(bp)-2.6)/1.25)*110;
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>PCR循环数 n <strong>${n}</strong></label><input type="range" id="pn" min="1" max="20" value="${n}"></div><div class="cb"><label>限制酶(5000bp质粒)</label><div style="display:flex;gap:6px;font-size:11.5px;padding-top:4px"><label><input type="checkbox" id="eE" ${ez.E?"checked":""}>EcoRI</label><label><input type="checkbox" id="eB" ${ez.B?"checked":""}>BamHI</label><label><input type="checkbox" id="eH" ${ez.H?"checked":""}>HindIII</label></div></div></div>
+      <div class="rds"><div class="rd"><div class="l">总dsDNA (2ⁿ)</div><div class="v">${tot}</div></div><div class="rd"><div class="l">等长目的带 (2ⁿ-2n)</div><div class="v">${eq}</div></div><div class="rd"><div class="l">消耗引物 2(2ⁿ-1)</div><div class="v">${pr}</div></div></div>
+      <div class="stg"><svg viewBox="0 0 360 155" style="background:#0F172A"><text x="16" y="16" font-size="10" fill="#94A3B8">加样孔(- 负极)</text><text x="16" y="148" font-size="10" fill="#94A3B8">迁移方向 → (+ 正极)  小片段跑得快!</text>
+      <text x="90" y="16" text-anchor="middle" font-size="10" fill="#CBD5E1">Marker</text><text x="210" y="16" text-anchor="middle" font-size="10" fill="#CBD5E1">酶切产物(${frags.join("/")}bp)</text>
+      ${[5000,3000,2000,1000,500].map(bp=>`<rect x="65" y="${yBp(bp)}" width="50" height="3.5" fill="#60A5FA"/><text x="58" y="${yBp(bp)+4}" text-anchor="end" font-size="8.5" fill="#94A3B8">${bp}</text>`).join("")}
+      ${frags.map(bp=>`<rect x="180" y="${Math.min(130,Math.max(20,yBp(bp)))}" width="60" height="4.5" fill="#4ADE80"/>`).join("")}</svg></div>`;
+      el.querySelector("#pn").oninput=e=>{n=+e.target.value;draw()};el.querySelector("#eE").onchange=e=>{ez.E=e.target.checked?1:0;draw()};el.querySelector("#eB").onchange=e=>{ez.B=e.target.checked?1:0;draw()};el.querySelector("#eH").onchange=e=>{ez.H=e.target.checked?1:0;draw()};
+    }else{
+      const ok=col>=30&&col<=300,cfu=(col/0.1)*Math.pow(10,dp);
+      el.innerHTML=bar+`<div class="ctrs"><div class="cb"><label>稀释倍数 <strong>10⁻${dp}</strong></label><input type="range" id="cd" min="1" max="8" value="${dp}"></div><div class="cb"><label>菌落数 <strong>${col}</strong></label><input type="range" id="cc" min="5" max="420" value="${col}"></div></div><div class="rds"><div class="rd"><div class="l">有效性[30,300]</div><div class="v" style="color:${ok?"var(--ok)":"var(--dg)"}">${ok?"有效平板✓":"无效!重选稀释"}</div></div><div class="rd"><div class="l">原液 CFU/mL</div><div class="v">${cfu.toExponential(2)}</div></div></div>`;
+      el.querySelector("#cd").oninput=e=>{dp=+e.target.value;draw()};el.querySelector("#cc").oninput=e=>{col=+e.target.value;draw()};
+    }
+    el.querySelector("#i1").onclick=()=>{m="pcr";draw()};el.querySelector("#i2").onclick=()=>{m="cfu";draw()};
+  };draw();
+};
+
+/* ===== Free Circuit Builder (Physics Sandbox) ===== */
+function freeCircuit(el){
+  let N=4,cs=[{id:1,t:"bat",a:0,b:1,E:6,r:1,lb:"E1"},{id:2,t:"res",a:1,b:2,R:10,lb:"R1"},{id:3,t:"res",a:2,b:3,R:20,lb:"R2"},{id:4,t:"res",a:3,b:0,R:30,lb:"R3"}],nid=5;
+  const draw=()=>{
+    const ed=cs.map(c=>c.t==="bat"?{id:c.id,a:c.a,b:c.b,R:c.r,Is:c.E/c.r}:c.t==="sw"?{id:c.id,a:c.a,b:c.b,R:c.cl?.01:1e8}:{id:c.id,a:c.a,b:c.b,R:c.R||10});
+    const res=solveMNA(N,ed);
+    el.innerHTML=`<div class="row"><button class="btn sm" id="fp1">电桥模板</button><button class="btn sm" id="fp2">+加节点(N${N})</button></div>
+    <div class="ctrs"><div class="cb"><label>元件</label><select id="ft"><option value="res">电阻R(Ω)</option><option value="bat">电源E(V)</option><option value="sw">开关S</option></select></div>
+    <div class="cb"><label>A节点</label><select id="fa">${Array.from({length:N},(_,i)=>`<option value="${i}">N${i}</option>`).join("")}</select></div>
+    <div class="cb"><label>B节点</label><select id="fb">${Array.from({length:N},(_,i)=>`<option value="${i}" ${i===1?"selected":""}>N${i}</option>`).join("")}</select></div>
+    <div class="cb"><label>阻值/电压</label><input id="fv" type="number" value="10"></div></div>
+    <div class="row"><button class="btn sm phy" id="fad">+接入电路并求解</button></div>
+    <div class="stg"><table class="tbl"><thead><tr><th>元件</th><th>端</th><th>ΔU(V)</th><th>I(A)</th><th>P(W)</th><th>删</th></tr></thead><tbody>
+    ${cs.map((c,i)=>{const dv=res.V[c.a]-res.V[c.b],iv=res.I[c.id]||0;return`<tr><td>${c.lb}</td><td>N${c.a}→N${c.b}</td><td>${dv.toFixed(2)}</td><td>${Math.abs(iv).toFixed(3)}</td><td>${Math.abs(dv*iv).toFixed(3)}</td><td><button class="btn sm dg" data-d="${i}">×${c.t==="sw"?"(切)":""}</button></td></tr>`}).join("")}
+    </tbody></table></div><div class="co">节点电位：${res.V.map((v,i)=>`N${i}=${v.toFixed(2)}V`).join(" ｜ ")}</div>`;
+    el.querySelector("#fp1").onclick=()=>{N=4;cs=[{id:1,t:"bat",a:0,b:1,E:10,r:.5,lb:"E"},{id:2,t:"res",a:1,b:2,R:10,lb:"R1"},{id:3,t:"res",a:1,b:3,R:20,lb:"R2"},{id:4,t:"res",a:2,b:0,R:15,lb:"R3"},{id:5,t:"res",a:3,b:0,R:30,lb:"R4"},{id:6,t:"res",a:2,b:3,R:1,lb:"G表"}];draw()};
+    el.querySelector("#fp2").onclick=()=>{if(N<8){N++;draw()}};
+    el.querySelector("#fad").onclick=()=>{const t=el.querySelector("#ft").value,a=+el.querySelector("#fa").value,b=+el.querySelector("#fb").value,v=Math.max(.1,+el.querySelector("#fv").value||10);if(a===b)return;cs.push(t==="bat"?{id:nid++,t,a,b,E:v,r:1,lb:"E"+nid}:t==="sw"?{id:nid++,t,a,b,cl:true,lb:"S"+nid}:{id:nid++,t,a,b,R:v,lb:"R"+nid});draw()};
+    el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{cs.splice(+b.dataset.d,1);draw()});
+  };draw();
+}
+
+/* ===== Views ===== */
+function render(){
+  const app=document.getElementById("app");
+  const cur=S.v==="exp"?"cat":S.v;
+  app.innerHTML=`<header class="hd"><div class="hdi">
+    <div class="brand" onclick="nav('cat')"><div class="bm">理化生</div><div><b style="font-size:14px">高中理化生离线实验室</b><div style="font-size:10.5px;color:var(--tx3)">88个课标+改装实验 · 三大自由沙盒</div></div></div>
+    <nav class="nav">
+      <button class="nt ${cur==="cat"?"on":""}" onclick="nav('cat')">实验库</button>
+      <button class="nt ${cur==="lp"?"on":""}" onclick="nav('lp')">物理自由台</button>
+      <button class="nt ${cur==="lc"?"on":""}" onclick="nav('lc')">化学自由台</button>
+      <button class="nt ${cur==="lb"?"on":""}" onclick="nav('lb')">生物自由台</button>
+    </nav>
+    <button class="btn sm" onclick="S.th=S.th==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',S.th);save();render()">${S.th==="dark"?"浅色":"深色"}</button>
+  </div></header><main class="wrap" id="mn"></main>`;
+  const mn=document.getElementById("mn");
+  if(S.v==="cat")renderCat(mn);
+  else if(S.v==="exp")renderExp(mn);
+  else if(S.v==="lp"){mn.innerHTML=`<div class="row"><button class="btn sm ${S.pT==="circ"?"phy":""}" onclick="S.pT='circ';render()">自由电路(MNA)</button><button class="btn sm ${S.pT==="mot"?"phy":""}" onclick="S.pT='mot';render()">抛体/向心/碰撞</button><button class="btn sm ${S.pT==="opt"?"phy":""}" onclick="S.pT='opt';render()">光学/干涉</button><button class="btn sm ${S.pT==="gau"?"phy":""}" onclick="S.pT='gau';render()">游标/千分尺</button><button class="btn sm ${S.pT==="osc"?"phy":""}" onclick="S.pT='osc';render()">单摆/气体/油膜</button></div><div class="pn"><div class="pb" id="pb"></div></div>`;const pb=mn.querySelector("#pb");if(S.pT==="circ")freeCircuit(pb);else if(S.pT==="mot")ENG.motion(pb,{});else if(S.pT==="opt")ENG.optics(pb,{});else if(S.pT==="gau")ENG.gauge(pb,{});else ENG.osc(pb,{})}
+  else if(S.v==="lc"){mn.innerHTML=`<div class="row"><button class="btn sm ${S.cT==="bch"?"chm":""}" onclick="S.cT='bch';render()">自由试剂反应台(77种)</button><button class="btn sm ${S.cT==="tit"?"chm":""}" onclick="S.cT='tit';render()">酸碱/氧化还原滴定</button><button class="btn sm ${S.cT==="elc"?"chm":""}" onclick="S.cT='elc';render()">电化学与平衡移动</button><button class="btn sm ${S.cT==="sol"?"chm":""}" onclick="S.cT='sol';render()">溶液配制误差</button></div><div class="pn"><div class="pb" id="pb"></div></div>`;const pb=mn.querySelector("#pb");if(S.cT==="bch")ENG.cbench(pb,{});else if(S.cT==="tit")ENG.ctit(pb,{});else if(S.cT==="elc")ENG.celec(pb,{});else ENG.csol(pb,{})}
+  else{mn.innerHTML=`<div class="row"><button class="btn sm ${S.bT==="mic"?"bio":""}" onclick="S.bT='mic';render()">虚拟显微镜</button><button class="btn sm ${S.bT==="asy"?"bio":""}" onclick="S.bT='asy';render()">鉴定/层析/酶/RQ</button><button class="btn sm ${S.bT==="gen"?"bio":""}" onclick="S.bT='gen';render()">遗传/复制/重捕</button><button class="btn sm ${S.bT==="bt"?"bio":""}" onclick="S.bT='bt';render()">PCR/电泳/CFU</button></div><div class="pn"><div class="pb" id="pb"></div></div>`;const pb=mn.querySelector("#pb");if(S.bT==="mic")ENG.micro(pb,{});else if(S.bT==="asy")ENG.bassay(pb,{});else if(S.bT==="gen")ENG.bgen(pb,{});else ENG.bbio(pb,{})}
+}
+
+function renderCat(mn){
+  const P=EXPS.filter(e=>e.sub==="p"),C=EXPS.filter(e=>e.sub==="c"),B=EXPS.filter(e=>e.sub==="b"),dc=a=>a.filter(e=>S.done[e.id]).length;
+  const q=S.q.trim().toLowerCase(),list=EXPS.filter(e=>(S.fsub==="all"||e.sub===S.fsub)&&(S.ft==="all"||(S.ft==="ext"&&e.type==="衍生改装")||(S.ft==="core"&&e.type==="课标必做"))&&(!q||(e.id+e.title+e.mod+e.principle).toLowerCase().includes(q)));
+  mn.innerHTML=`<div class="stats">
+    <div class="sc"><div style="font-size:11px;color:var(--tx3)">总进度</div><div class="sv">${dc(EXPS)}/${EXPS.length}</div><div class="bar"><span style="width:${dc(EXPS)/EXPS.length*100}%;background:var(--ac)"></span></div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--tx3)">物理</div><div class="sv" style="color:var(--phy)">${dc(P)}/${P.length}</div><div class="bar"><span style="width:${dc(P)/P.length*100}%;background:var(--phy)"></span></div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--tx3)">化学</div><div class="sv" style="color:var(--chm)">${dc(C)}/${C.length}</div><div class="bar"><span style="width:${dc(C)/C.length*100}%;background:var(--chm)"></span></div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--tx3)">生物</div><div class="sv" style="color:var(--bio)">${dc(B)}/${B.length}</div><div class="bar"><span style="width:${dc(B)/B.length*100}%;background:var(--bio)"></span></div></div>
+  </div>
+  <div class="llg">
+    <button class="ll p" onclick="nav('lp')"><div><h4 style="color:var(--phy)">物理自由实验室</h4><p>MNA电路·力学·光学·千分尺</p></div><span>→</span></button>
+    <button class="ll c" onclick="nav('lc')"><div><h4 style="color:var(--chm)">化学自由实验室</h4><p>77试剂反应台·滴定·电化学</p></div><span>→</span></button>
+    <button class="ll b" onclick="nav('lb')"><div><h4 style="color:var(--bio)">生物自由实验室</h4><p>显微镜·层析酶·PCR电泳</p></div><span>→</span></button>
+  </div>
+  <div class="fb">
+    ${[["all","全部"],["p","物理"],["c","化学"],["b","生物"]].map(([k,n])=>`<button class="pill ${S.fsub===k?"on":""}" onclick="S.fsub='${k}';render()">${n}</button>`).join("")}
+    ${[["all","全部类型"],["core","课标必做"],["ext","衍生改装"]].map(([k,n])=>`<button class="pill ${S.ft===k?"on":""}" onclick="S.ft='${k}';render()">${n}</button>`).join("")}
+    <input class="si" id="sq" placeholder="搜索实验/原理/试剂…" value="${esc(S.q)}">
+  </div>
+  <div class="grid">${list.map(e=>`<div class="ec" onclick="nav('exp','${e.id}')"><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="bdg b${e.sub}">${e.id}</span><span class="bdg ${e.type==="衍生改装"?"be":"br"}">${e.type}</span>${S.done[e.id]?'<span class="bdg bk">已完成</span>':""}</div><b>${esc(e.title)}</b><div style="font-size:11.5px;color:var(--tx3)">${esc(e.mod)}</div><div style="font-size:12px;color:var(--tx2)">${esc(e.purpose)}</div></div>`).join("")}</div>`;
+  const sq=mn.querySelector("#sq");sq.oninput=ev=>{S.q=ev.target.value;const pos=sq.selectionStart;renderCat(mn);const n=mn.querySelector("#sq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}};
+}
+
+function renderExp(mn){
+  const e=EXPS.find(x=>x.id===S.id);if(!e){nav("cat");return}
+  mn.innerHTML=`<div class="top"><button class="btn sm" onclick="nav('cat')">← 返回</button><div style="flex:1"><span class="bdg b${e.sub}">${e.id}</span> <h1>${esc(e.title)}</h1></div><button class="btn sm ${S.done[e.id]?"p":""}" id="bdn">${S.done[e.id]?"✓ 已完成":"标记完成"}</button><button class="btn sm" onclick="window.print()">打印</button></div>
+  <div class="wb"><section class="pn"><div class="ph"><span>交互式模拟操作台</span><span>${esc(e.mod)}</span></div><div class="pb" id="sm"></div></section>
+  <aside class="pn"><div class="dtabs">
+    ${[["p","目的与原理"],["s","器材与步骤"],["e","误差与易错"],["x","改装拓展"],["n","笔记"]].map(([k,n])=>`<button class="dt ${S.dt===k?"on":""}" data-k="${k}">${n}</button>`).join("")}
+  </div><div class="dc" id="dm"></div></aside></div>`;
+  mn.querySelector("#bdn").onclick=()=>{S.done[e.id]=!S.done[e.id];save();toast(S.done[e.id]?"已标记完成":"已取消");renderExp(mn)};
+  const dm=mn.querySelector("#dm"),drawDoc=()=>{
+    if(S.dt==="p")dm.innerHTML=`<b>实验目的</b><div class="co">${esc(e.purpose)}</div><b>原理与规范公式</b><div class="co o">${esc(e.principle)}</div>`;
+    else if(S.dt==="s"){const sd=S.sd[e.id]||{};dm.innerHTML=`<b>器材与试剂</b><div style="margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:5px">${e.app.map(a=>`<span class="bdg br">${esc(a)}</span>`).join("")}</div><b>规范操作步骤（点击打勾）</b>${e.steps.map((t,i)=>`<div class="st ${sd[i]?"dn":""}" data-i="${i}"><span class="sn">${sd[i]?"✓":i+1}</span><span>${esc(t)}</span></div>`).join("")}`;dm.querySelectorAll(".st").forEach(el=>el.onclick=()=>{const i=el.dataset.i;S.sd[e.id]=S.sd[e.id]||{};S.sd[e.id][i]=!S.sd[e.id][i];save();drawDoc()})}
+    else if(S.dt==="e")dm.innerHTML=e.err.map(x=>`<div class="co w">${esc(x)}</div>`).join("");
+    else if(S.dt==="x")dm.innerHTML=`<div class="co">${esc(e.ext)}</div><button class="btn sm" onclick="nav('l${e.sub}')">前往对应自由实验室探索 →</button>`;
+    else{dm.innerHTML=`<textarea class="ntx" id="ntx" placeholder="记录实验数据偏差与错题心得…">${esc(S.note[e.id]||"")}</textarea>`;dm.querySelector("#ntx").oninput=ev=>{S.note[e.id]=ev.target.value;save()}}
+  };
+  mn.querySelectorAll(".dt").forEach(b=>b.onclick=()=>{S.dt=b.dataset.k;mn.querySelectorAll(".dt").forEach(x=>x.classList.toggle("on",x===b));drawDoc()});
+  drawDoc();
+  if(ENG[e.eng])ENG[e.eng](mn.querySelector("#sm"),e.pre);
+}
+
+window.addEventListener("DOMContentLoaded",()=>{render();if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("./sw.js").catch(()=>{})});
+</script>
+</body>
+</html>
